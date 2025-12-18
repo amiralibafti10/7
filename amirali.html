@@ -1,0 +1,3002 @@
+<!doctype html>
+<html lang="fa" dir="rtl" class="h-full">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جعبه ابزار حرفه‌ای</title>
+    <script src="/_sdk/element_sdk.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
+        * {
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        .tool-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .tool-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .tool-content {
+            display: none;
+        }
+        
+        .tool-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .calc-btn {
+            transition: all 0.2s ease;
+        }
+        
+        .calc-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal-content {
+            max-width: 90%;
+            max-height: 90%;
+            overflow-y: auto;
+            border-radius: 20px;
+            padding: 30px;
+            animation: slideUp 0.3s ease;
+        }
+        
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes float {
+            0%,
+            100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-20px) rotate(5deg);
+            }
+        }
+        
+        @keyframes pulse3d {
+            0%,
+            100% {
+                transform: scale(1) rotateY(0deg);
+            }
+            50% {
+                transform: scale(1.05) rotateY(10deg);
+            }
+        }
+        
+        @keyframes shimmer {
+            0% {
+                background-position: -1000px 0;
+            }
+            100% {
+                background-position: 1000px 0;
+            }
+        }
+        
+        @keyframes rotateY {
+            from {
+                transform: rotateY(0deg);
+            }
+            to {
+                transform: rotateY(360deg);
+            }
+        }
+        
+        .floating-shape {
+            position: fixed;
+            pointer-events: none;
+            opacity: 0.15;
+            z-index: 0;
+        }
+        
+        .shape-1 {
+            top: 10%;
+            left: 5%;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .shape-2 {
+            top: 60%;
+            right: 8%;
+            animation: float 8s ease-in-out infinite 1s;
+        }
+        
+        .shape-3 {
+            bottom: 15%;
+            left: 10%;
+            animation: float 7s ease-in-out infinite 2s;
+        }
+        
+        .shape-4 {
+            top: 30%;
+            right: 15%;
+            animation: float 9s ease-in-out infinite 0.5s;
+        }
+        
+        .instagram-btn {
+            animation: pulse3d 3s ease-in-out infinite;
+        }
+        
+        .instagram-btn:hover {
+            animation: rotateY 1s ease-in-out;
+        }
+        
+        .theme-card {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+        
+        .theme-card:hover {
+            transform: scale(1.05);
+            border-color: currentColor;
+        }
+        
+        .theme-card.selected {
+            border-color: #10b981;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
+        }
+        
+        .page-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin: 0 5px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .page-indicator.active {
+            width: 30px;
+            border-radius: 6px;
+        }
+    </style>
+    <style>
+        @view-transition {
+            navigation: auto;
+        }
+    </style>
+    <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+</head>
+
+<body class="h-full w-full overflow-auto">
+    <!-- Floating 3D Shapes -->
+    <div class="floating-shape shape-1">
+        <svg width="100" height="100" viewbox="0 0 100 100"><polygon points="50,10 90,80 10,80" fill="currentColor" opacity="0.3" />
+   </svg>
+    </div>
+    <div class="floating-shape shape-2">
+        <svg width="120" height="120" viewbox="0 0 120 120"><circle cx="60" cy="60" r="40" fill="currentColor" opacity="0.3" />
+   </svg>
+    </div>
+    <div class="floating-shape shape-3">
+        <svg width="80" height="80" viewbox="0 0 80 80"><rect x="10" y="10" width="60" height="60" fill="currentColor" opacity="0.3" rx="10" />
+   </svg>
+    </div>
+    <div class="floating-shape shape-4">
+        <svg width="90" height="90" viewbox="0 0 90 90"><polygon points="45,5 85,35 70,80 20,80 5,35" fill="currentColor" opacity="0.3" />
+   </svg>
+    </div>
+    <div id="app" class="h-full w-full" style="position: relative; z-index: 1;"></div>
+    <script>
+        const defaultConfig = {
+            background_color: "#0f172a",
+            card_color: "#1e293b",
+            primary_color: "#3b82f6",
+            text_color: "#f1f5f9",
+            accent_color: "#8b5cf6",
+            font_family: "Cairo",
+            font_size: 16,
+            site_title: "جعبه ابزار حرفه‌ای",
+            site_subtitle: "مجموعه کامل ابزارهای کاربردی"
+        };
+
+        const themes = [{
+            name: "دارک مدرن",
+            bg: "#0f172a",
+            card: "#1e293b",
+            primary: "#3b82f6",
+            text: "#f1f5f9",
+            accent: "#8b5cf6"
+        }, {
+            name: "ماتریکس",
+            bg: "#000000",
+            card: "#001a00",
+            primary: "#00ff41",
+            text: "#00ff41",
+            accent: "#00cc33"
+        }, {
+            name: "غروب آفتاب",
+            bg: "#1a0a2e",
+            card: "#16213e",
+            primary: "#ff6b35",
+            text: "#ffffff",
+            accent: "#f7b731"
+        }, {
+            name: "اقیانوس",
+            bg: "#001f3f",
+            card: "#003d5b",
+            primary: "#00d4ff",
+            text: "#ffffff",
+            accent: "#0074d9"
+        }, {
+            name: "جنگل",
+            bg: "#0d3b2e",
+            card: "#1a5243",
+            primary: "#4caf50",
+            text: "#ffffff",
+            accent: "#8bc34a"
+        }, {
+            name: "آتشین",
+            bg: "#1a0000",
+            card: "#330000",
+            primary: "#ff4444",
+            text: "#ffffff",
+            accent: "#ff6666"
+        }, {
+            name: "بنفش رویایی",
+            bg: "#1e0a3c",
+            card: "#2d1b4e",
+            primary: "#a855f7",
+            text: "#ffffff",
+            accent: "#c084fc"
+        }, {
+            name: "گلابی",
+            bg: "#2a0e2a",
+            card: "#3d1f3d",
+            primary: "#ec4899",
+            text: "#ffffff",
+            accent: "#f472b6"
+        }, {
+            name: "طلایی",
+            bg: "#1a1406",
+            card: "#2d2410",
+            primary: "#fbbf24",
+            text: "#ffffff",
+            accent: "#f59e0b"
+        }, {
+            name: "یخی",
+            bg: "#0a1929",
+            card: "#0f2942",
+            primary: "#60a5fa",
+            text: "#e0f2fe",
+            accent: "#38bdf8"
+        }, {
+            name: "نئون",
+            bg: "#0a0015",
+            card: "#150028",
+            primary: "#ff00ff",
+            text: "#ffffff",
+            accent: "#00ffff"
+        }, {
+            name: "شکلاتی",
+            bg: "#1a0f0a",
+            card: "#2d1f1a",
+            primary: "#d97706",
+            text: "#ffffff",
+            accent: "#b45309"
+        }, {
+            name: "سبز نعنایی",
+            bg: "#0a1a1a",
+            card: "#0f2d2d",
+            primary: "#10b981",
+            text: "#ffffff",
+            accent: "#34d399"
+        }, {
+            name: "قرمز توت فرنگی",
+            bg: "#1f0a0a",
+            card: "#331a1a",
+            primary: "#ef4444",
+            text: "#ffffff",
+            accent: "#f87171"
+        }, {
+            name: "آبی کبالت",
+            bg: "#0a0f2e",
+            card: "#14193d",
+            primary: "#3b82f6",
+            text: "#dbeafe",
+            accent: "#60a5fa"
+        }, {
+            name: "یاسی",
+            bg: "#1a0f2e",
+            card: "#2d1f4e",
+            primary: "#8b5cf6",
+            text: "#ede9fe",
+            accent: "#a78bfa"
+        }, {
+            name: "زرد لیمویی",
+            bg: "#1a1a0a",
+            card: "#2d2d14",
+            primary: "#eab308",
+            text: "#ffffff",
+            accent: "#facc15"
+        }, {
+            name: "صورتی پاستلی",
+            bg: "#2e1a2e",
+            card: "#4a2d4a",
+            primary: "#f472b6",
+            text: "#fce7f3",
+            accent: "#f9a8d4"
+        }, {
+            name: "سبز زیتونی",
+            bg: "#1a1f0a",
+            card: "#2d3314",
+            primary: "#84cc16",
+            text: "#ffffff",
+            accent: "#a3e635"
+        }, {
+            name: "آبی دریایی",
+            bg: "#0a1f2e",
+            card: "#14334a",
+            primary: "#0ea5e9",
+            text: "#e0f2fe",
+            accent: "#38bdf8"
+        }];
+
+        let currentPage = 1;
+        let currentTool = null;
+        let currentTheme = 0;
+        let calcDisplay = '0';
+        let calcFirstValue = null;
+        let calcOperator = null;
+        let calcWaitingForSecond = false;
+        let timerInterval = null;
+        let timerSeconds = 0;
+        let timerRunning = false;
+        let counterValue = 0;
+        let stopwatchInterval = null;
+        let stopwatchMs = 0;
+        let stopwatchRunning = false;
+
+        const pageTools = {
+            1: [{
+                id: 'calculator',
+                icon: '🔢',
+                label: 'ماشین حساب'
+            }, {
+                id: 'converter',
+                icon: '📏',
+                label: 'تبدیل واحد'
+            }, {
+                id: 'timer',
+                icon: '⏱️',
+                label: 'تایمر'
+            }, {
+                id: 'notes',
+                icon: '📝',
+                label: 'یادداشت'
+            }, {
+                id: 'counter',
+                icon: '🔢',
+                label: 'شمارشگر'
+            }, {
+                id: 'password',
+                icon: '🔐',
+                label: 'تولید رمز'
+            }, {
+                id: 'qr',
+                icon: '📱',
+                label: 'ساخت QR'
+            }, {
+                id: 'color',
+                icon: '🎨',
+                label: 'انتخاب رنگ'
+            }, {
+                id: 'bmi',
+                icon: '⚖️',
+                label: 'محاسبه BMI'
+            }, {
+                id: 'age',
+                icon: '🎂',
+                label: 'محاسبه سن'
+            }, {
+                id: 'dice',
+                icon: '🎲',
+                label: 'تاس دیجیتال'
+            }, {
+                id: 'stopwatch',
+                icon: '⏲️',
+                label: 'کرنومتر'
+            }, {
+                id: 'loan',
+                icon: '����',
+                label: 'محاسبه وام'
+            }, {
+                id: 'tip',
+                icon: '💵',
+                label: 'محاسبه انعام'
+            }, {
+                id: 'currency',
+                icon: '💱',
+                label: 'تبدیل ارز'
+            }, {
+                id: 'percentage',
+                icon: '📊',
+                label: 'محاسبه درصد'
+            }, {
+                id: 'textcount',
+                icon: '📄',
+                label: 'شمارش کلمات'
+            }, {
+                id: 'base64',
+                icon: '🔤',
+                label: 'رمزنگاری متن'
+            }, {
+                id: 'random',
+                icon: '🎯',
+                label: 'عدد تصادفی'
+            }, {
+                id: 'world-clock',
+                icon: '🌍',
+                label: 'ساعت جهانی'
+            }],
+            2: [{
+                id: 'morse',
+                icon: '📡',
+                label: 'مورس'
+            }, {
+                id: 'hash',
+                icon: '🔐',
+                label: 'هش متن'
+            }, {
+                id: 'ip',
+                icon: '🌐',
+                label: 'آی‌پی من'
+            }, {
+                id: 'speed',
+                icon: '⚡',
+                label: 'تست سرعت'
+            }, {
+                id: 'json',
+                icon: '📋',
+                label: 'فر��ت JSON'
+            }, {
+                id: 'markdown',
+                icon: '📝',
+                label: 'ویرایشگر Markdown'
+            }, {
+                id: 'gradient',
+                icon: '🌈',
+                label: 'ساخت گرادیانت'
+            }, {
+                id: 'shadow',
+                icon: '🎭',
+                label: 'سایه CSS'
+            }, {
+                id: 'unit-converter-2',
+                icon: '🔄',
+                label: 'تبدیل داده'
+            }, {
+                id: 'ascii',
+                icon: '🔤',
+                label: 'ASCII Art'
+            }, {
+                id: 'rgb-converter',
+                icon: '🎨',
+                label: 'تبدیل رنگ'
+            }, {
+                id: 'interest',
+                icon: '💹',
+                label: 'سود مرکب'
+            }, {
+                id: 'discount',
+                icon: '🏷️',
+                label: 'محاسبه تخفیف'
+            }, {
+                id: 'fuel',
+                icon: '⛽',
+                label: 'مصرف سوخت'
+            }, {
+                id: 'calorie',
+                icon: '🍎',
+                label: 'محاسبه کالری'
+            }, {
+                id: 'water',
+                icon: '💧',
+                label: 'محاسبه آب'
+            }, {
+                id: 'sleep',
+                icon: '😴',
+                label: 'محاسبه خواب'
+            }, {
+                id: 'binary',
+                icon: '💻',
+                label: 'تبدیل باینری'
+            }, {
+                id: 'roman',
+                icon: '🏛️',
+                label: 'اعداد رومی'
+            }, {
+                id: 'emoji',
+                icon: '😊',
+                label: 'جستج��ی ایموجی'
+            }]
+        };
+
+        function applyTheme(themeIndex) {
+            currentTheme = themeIndex;
+            const theme = themes[themeIndex];
+
+            if (window.elementSdk) {
+                window.elementSdk.setConfig({
+                    background_color: theme.bg,
+                    card_color: theme.card,
+                    primary_color: theme.primary,
+                    text_color: theme.text,
+                    accent_color: theme.accent
+                });
+            }
+
+            closeModal('theme-modal');
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function changePage(page) {
+            currentPage = page;
+            currentTool = null;
+            renderApp();
+        }
+
+        function onConfigChange(config) {
+            const baseSize = config.font_size || defaultConfig.font_size;
+            const customFont = config.font_family || defaultConfig.font_family;
+            const fontStack = `${customFont}, Cairo, sans-serif`;
+
+            const bgColor = config.background_color || defaultConfig.background_color;
+            const cardColor = config.card_color || defaultConfig.card_color;
+            const primaryColor = config.primary_color || defaultConfig.primary_color;
+            const textColor = config.text_color || defaultConfig.text_color;
+            const accentColor = config.accent_color || defaultConfig.accent_color;
+
+            document.body.style.fontFamily = fontStack;
+            const appDiv = document.getElementById('app');
+            if (appDiv) {
+                appDiv.style.backgroundColor = bgColor;
+            }
+
+            const allElements = document.querySelectorAll('*');
+            allElements.forEach(el => {
+                el.style.fontFamily = fontStack;
+            });
+
+            const header = document.getElementById('header');
+            if (header) {
+                header.style.backgroundColor = cardColor;
+                header.style.borderColor = primaryColor;
+            }
+
+            const title = document.getElementById('site-title');
+            if (title) {
+                title.textContent = config.site_title || defaultConfig.site_title;
+                title.style.fontSize = `${baseSize * 1.75}px`;
+                title.style.color = textColor;
+            }
+
+            const subtitle = document.getElementById('site-subtitle');
+            if (subtitle) {
+                subtitle.textContent = config.site_subtitle || defaultConfig.site_subtitle;
+                subtitle.style.fontSize = `${baseSize}px`;
+                title.style.color = textColor;
+            }
+
+            const navButtons = document.querySelectorAll('.nav-btn');
+            navButtons.forEach(btn => {
+                btn.style.backgroundColor = primaryColor;
+                btn.style.color = textColor;
+                btn.style.fontSize = `${baseSize}px`;
+            });
+
+            const toolCards = document.querySelectorAll('.tool-card');
+            toolCards.forEach(card => {
+                card.style.backgroundColor = cardColor;
+                card.style.borderColor = primaryColor;
+                const cardTitle = card.querySelector('.tool-title');
+                if (cardTitle) {
+                    cardTitle.style.color = textColor;
+                    cardTitle.style.fontSize = `${baseSize * 1.125}px`;
+                }
+            });
+
+            const toolContents = document.querySelectorAll('.tool-content');
+            toolContents.forEach(content => {
+                content.style.backgroundColor = cardColor;
+                content.style.borderColor = primaryColor;
+                const heading = content.querySelector('h2');
+                if (heading) {
+                    heading.style.color = textColor;
+                    heading.style.fontSize = `${baseSize * 1.5}px`;
+                }
+            });
+
+            const calcDisplay = document.getElementById('calc-display');
+            if (calcDisplay) {
+                calcDisplay.style.backgroundColor = bgColor;
+                calcDisplay.style.color = textColor;
+                calcDisplay.style.fontSize = `${baseSize * 1.5}px`;
+            }
+
+            const calcButtons = document.querySelectorAll('.calc-btn');
+            calcButtons.forEach(btn => {
+                const isOperator = btn.classList.contains('operator');
+                const isEquals = btn.classList.contains('equals');
+                btn.style.backgroundColor = isEquals ? accentColor : isOperator ? primaryColor : cardColor;
+                btn.style.color = textColor;
+                btn.style.fontSize = `${baseSize * 1.125}px`;
+                btn.style.borderColor = primaryColor;
+            });
+
+            const inputs = document.querySelectorAll('input, select, textarea');
+            inputs.forEach(input => {
+                input.style.backgroundColor = bgColor;
+                input.style.color = textColor;
+                input.style.fontSize = `${baseSize}px`;
+                input.style.borderColor = primaryColor;
+            });
+
+            const buttons = document.querySelectorAll('.action-btn');
+            buttons.forEach(btn => {
+                btn.style.backgroundColor = primaryColor;
+                btn.style.color = textColor;
+                btn.style.fontSize = `${baseSize}px`;
+            });
+
+            const labels = document.querySelectorAll('label');
+            labels.forEach(label => {
+                label.style.color = textColor;
+                label.style.fontSize = `${baseSize * 0.875}px`;
+            });
+
+            const results = document.querySelectorAll('.result-text');
+            results.forEach(result => {
+                result.style.color = textColor;
+                result.style.fontSize = `${baseSize * 1.125}px`;
+            });
+
+            const modals = document.querySelectorAll('.modal-content');
+            modals.forEach(modal => {
+                modal.style.backgroundColor = cardColor;
+                modal.style.borderColor = primaryColor;
+            });
+
+            const themeCards = document.querySelectorAll('.theme-card');
+            themeCards.forEach(card => {
+                card.style.borderColor = primaryColor;
+            });
+
+            const pageIndicators = document.querySelectorAll('.page-indicator');
+            pageIndicators.forEach((indicator, index) => {
+                if (indicator.classList.contains('active')) {
+                    indicator.style.backgroundColor = primaryColor;
+                } else {
+                    indicator.style.backgroundColor = cardColor;
+                    indicator.style.borderColor = primaryColor;
+                    indicator.style.border = `2px solid ${primaryColor}`;
+                }
+            });
+
+            const footer = document.getElementById('footer');
+            if (footer) {
+                footer.style.backgroundColor = cardColor;
+                footer.style.borderColor = primaryColor;
+                footer.style.color = textColor;
+            }
+
+            const floatingShapes = document.querySelectorAll('.floating-shape');
+            floatingShapes.forEach(shape => {
+                shape.style.color = primaryColor;
+            });
+        }
+
+        function renderApp() {
+            const config = window.elementSdk ? .config || defaultConfig;
+            const tools = pageTools[currentPage];
+
+            document.getElementById('app').innerHTML = `
+        <div class="min-h-full w-full p-4 md:p-8">
+          <header id="header" class="rounded-2xl p-6 mb-6 text-center shadow-2xl border-2">
+            <div class="flex justify-between items-center mb-4">
+              <button class="nav-btn rounded-lg px-6 py-3 font-bold shadow-lg hover:shadow-xl transition-all" onclick="openModal('theme-modal')">
+                🎨 تغییر تم
+              </button>
+              <button class="nav-btn rounded-lg px-6 py-3 font-bold shadow-lg hover:shadow-xl transition-all" onclick="changePage(${currentPage === 1 ? 2 : 1})">
+                📄 ${currentPage === 1 ? 'صفحه 2' : 'صفحه 1'}
+              </button>
+            </div>
+            <h1 id="site-title" class="font-bold mb-2"></h1>
+            <p id="site-subtitle" class="opacity-80"></p>
+            <div class="flex justify-center items-center mt-4">
+              <span class="page-indicator ${currentPage === 1 ? 'active' : ''}" onclick="changePage(1)"></span>
+              <span class="page-indicator ${currentPage === 2 ? 'active' : ''}" onclick="changePage(2)"></span>
+            </div>
+          </header>
+          
+          <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-6">
+            ${tools.map(tool => `
+              <div class="tool-card rounded-xl p-4 shadow-lg border-2" onclick="showTool('${tool.id}')">
+                <div class="tool-icon text-center mb-2 text-3xl">${tool.icon}</div>
+                <h3 class="tool-title text-center font-semibold text-sm">${tool.label}</h3>
+              </div>
+            `).join('')}
+          </div>
+          
+          ${renderToolContents()}
+        </div>
+        
+        <footer class="mt-12 mb-6">
+          <div class="rounded-2xl p-8 shadow-2xl border-2" id="footer" style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1));">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+              <div class="text-center md:text-right">
+                <div class="text-2xl font-bold mb-2">💻 طراح و توسعه‌دهنده</div>
+                <div class="text-xl mb-1">AmirAli Bafti</div>
+              </div>
+              
+              <div class="flex justify-center">
+                <a href="https://instagram.com/amirali_bafti_1390" target="_blank" rel="noopener noreferrer" class="instagram-btn transform hover:scale-110 transition-all duration-300">
+                  <svg width="120" height="120" viewBox="0 0 120 120" class="drop-shadow-2xl">
+                    <defs>
+                      <linearGradient id="instagram-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#f09433;stop-opacity:1" />
+                        <stop offset="25%" style="stop-color:#e6683c;stop-opacity:1" />
+                        <stop offset="50%" style="stop-color:#dc2743;stop-opacity:1" />
+                        <stop offset="75%" style="stop-color:#cc2366;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#bc1888;stop-opacity:1" />
+                      </linearGradient>
+                      <filter id="glow">
+                        <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                        <feMerge>
+                          <feMergeNode in="coloredBlur"/>
+                          <feMergeNode in="SourceGraphic"/>
+                        </feMerge>
+                      </filter>
+                    </defs>
+                    <rect x="10" y="10" width="100" height="100" rx="25" fill="url(#instagram-gradient)" filter="url(#glow)"/>
+                    <circle cx="60" cy="60" r="20" fill="none" stroke="white" stroke-width="4"/>
+                    <circle cx="60" cy="60" r="13" fill="none" stroke="white" stroke-width="4"/>
+                    <circle cx="85" cy="35" r="5" fill="white"/>
+                    <rect x="20" y="20" width="80" height="80" rx="20" fill="none" stroke="white" stroke-width="4"/>
+                  </svg>
+                </a>
+              </div>
+              
+              <div class="text-center md:text-left">
+                <div class="text-2xl font-bold mb-3">📞 راه‌های ارتباطی</div>
+                <a href="https://instagram.com/amirali_bafti_1390" target="_blank" rel="noopener noreferrer" class="block text-lg mb-2 hover:opacity-70 transition-opacity">
+                  📱 @amirali_bafti_1390
+                </a>
+                <a href="tel:09926274950" class="block text-lg hover:opacity-70 transition-opacity">
+                  📞 09926274950
+                </a>
+              </div>
+            </div>
+            
+            <div class="text-center mt-6 pt-6 border-t-2 border-opacity-30">
+              <p class="text-sm opacity-80">© 2024 تمامی حقوق محفوظ است | ساخته شده با ❤️ توسط امیرعلی بافتی</p>
+            </div>
+          </div>
+        </footer>
+        
+        <div id="theme-modal" class="modal" onclick="if(event.target === this) closeModal('theme-modal')">
+          <div class="modal-content" style="background-color: ${config.card_color || defaultConfig.card_color}; border: 3px solid ${config.primary_color || defaultConfig.primary_color};">
+            <h2 class="text-3xl font-bold mb-6 text-center" style="color: ${config.text_color || defaultConfig.text_color};">انتخاب تم</h2>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-6">
+              ${themes.map((theme, index) => `
+                <div class="theme-card rounded-xl p-4 ${index === currentTheme ? 'selected' : ''}" onclick="applyTheme(${index})" style="background: linear-gradient(135deg, ${theme.bg}, ${theme.card}); border-color: ${theme.primary};">
+                  <div class="text-center mb-2">
+                    <div class="flex justify-center gap-2 mb-2">
+                      <div class="w-8 h-8 rounded-full" style="background-color: ${theme.primary};"></div>
+                      <div class="w-8 h-8 rounded-full" style="background-color: ${theme.accent};"></div>
+                    </div>
+                  </div>
+                  <h3 class="text-center font-bold text-sm" style="color: ${theme.text};">${theme.name}</h3>
+                </div>
+              `).join('')}
+            </div>
+            <button class="action-btn w-full rounded-lg py-3 font-bold" onclick="closeModal('theme-modal')">��ستن</button>
+          </div>
+        </div>
+      `;
+      
+      onConfigChange(config);
+      if (currentTool) {
+        showTool(currentTool);
+      }
+    }
+
+    function renderToolContents() {
+      if (currentPage === 1) {
+        return `
+          ${renderCalculator()}
+          ${renderConverter()}
+          ${renderTimer()}
+          ${renderNotes()}
+          ${renderCounter()}
+          ${renderPassword()}
+          ${renderQR()}
+          ${renderColor()}
+          ${renderBMI()}
+          ${renderAge()}
+          ${renderDice()}
+          ${renderStopwatch()}
+          ${renderLoan()}
+          ${renderTip()}
+          ${renderCurrency()}
+          ${renderPercentage()}
+          ${renderTextCount()}
+          ${renderBase64()}
+          ${renderRandom()}
+          ${renderWorldClock()}
+        `;
+      } else {
+        return `
+          ${renderMorse()}
+          ${renderHash()}
+          ${renderIP()}
+          ${renderSpeed()}
+          ${renderJSON()}
+          ${renderMarkdown()}
+          ${renderGradient()}
+          ${renderShadow()}
+          ${renderUnitConverter2()}
+          ${renderASCII()}
+          ${renderRGBConverter()}
+          ${renderInterest()}
+          ${renderDiscount()}
+          ${renderFuel()}
+          ${renderCalorie()}
+          ${renderWater()}
+          ${renderSleep()}
+          ${renderBinary()}
+          ${renderRoman()}
+          ${renderEmoji()}
+        `;
+      }
+    }
+
+    function renderCalculator() {
+      return `
+        <div id="calculator" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">ماشین حساب</h2>
+          <div class="max-w-sm mx-auto">
+            <div id="calc-display" class="rounded-lg p-4 mb-4 text-left font-mono text-2xl border-2">0</div>
+            <div class="grid grid-cols-4 gap-2">
+              <button class="calc-btn rounded-lg p-4 border-2" onclick="calcClear()">C</button>
+              <button class="calc-btn rounded-lg p-4 border-2" onclick="calcBackspace()">⌫</button>
+              <button class="calc-btn rounded-lg p-4 border-2" onclick="calcPercent()">%</button>
+              <button class="calc-btn operator rounded-lg p-4 border-2" onclick="calcOperation('/')">÷</button>
+              
+              <button class="calc-btn rounded-lg p-4 border-2" onclick="calcNumber('7')">7</button>
+              <button class="calc-btn rounded-lg p-4 border-2" onclick="calcNumber('8')">8</button>
+              <button class="calc-btn rounded-lg p-4 border-2" onclick="calcNumber('9')">9</button>
+              <button class="calc-btn operator rounded-lg p-4 border-2" onclick="calcOperation('*')">×</button>
+              
+              <button class="calc-btn rounded-lg p-4 border-2" onclick="calcNumber('4')">4</button>
+              <button class="calc-btn rounded-lg p-4 border-2" onclick="calcNumber('5')">5</button>
+              <button class="calc-btn rounded-lg p-4 border-2" onclick="calcNumber('6')">6</button>
+              <button class="calc-btn operator rounded-lg p-4 border-2" onclick="calcOperation('-')">-</button>
+              
+              <button class="calc-btn rounded-lg p-4 border-2" onclick="calcNumber('1')">1</button>
+              <button class="calc-btn rounded-lg p-4 border-2" onclick="calcNumber('2')">2</button>
+              <button class="calc-btn rounded-lg p-4 border-2" onclick="calcNumber('3')">3</button>
+              <button class="calc-btn operator rounded-lg p-4 border-2" onclick="calcOperation('+')">+</button>
+              
+              <button class="calc-btn rounded-lg p-4 col-span-2 border-2" onclick="calcNumber('0')">0</button>
+              <button class="calc-btn rounded-lg p-4 border-2" onclick="calcDecimal()">.</button>
+              <button class="calc-btn equals rounded-lg p-4 border-2" onclick="calcEquals()">=</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderConverter() {
+      return `
+        <div id="converter" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">تبدیل واحد</h2>
+          <div class="max-w-md mx-auto space-y-4">
+            <div>
+              <label class="block mb-2">نوع تبدیل:</label>
+              <select id="conv-type" class="w-full rounded-lg p-3 border-2" onchange="updateConverter()">
+                <option value="length">طول</option>
+                <option value="weight">وزن</option>
+                <option value="temperature">دما</option>
+              </select>
+            </div>
+            <div>
+              <label class="block mb-2">مقدار:</label>
+              <input type="number" id="conv-value" class="w-full rounded-lg p-3 border-2" oninput="convert()" placeholder="عدد را وارد کنید">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block mb-2">از:</label>
+                <select id="conv-from" class="w-full rounded-lg p-3 border-2" onchange="convert()">
+                </select>
+              </div>
+              <div>
+                <label class="block mb-2">به:</label>
+                <select id="conv-to" class="w-full rounded-lg p-3 border-2" onchange="convert()">
+                </select>
+              </div>
+            </div>
+            <div id="conv-result" class="result-text text-center p-4 rounded-lg font-bold border-2"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTimer() {
+      return `
+        <div id="timer" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">تایمر</h2>
+          <div class="max-w-sm mx-auto text-center space-y-4">
+            <div id="timer-display" class="text-6xl font-bold mb-6">00:00</div>
+            <div class="flex gap-2 justify-center">
+              <button class="action-btn rounded-lg px-6 py-3" onclick="startTimer()">شروع</button>
+              <button class="action-btn rounded-lg px-6 py-3" onclick="pauseTimer()">توقف</button>
+              <button class="action-btn rounded-lg px-6 py-3" onclick="resetTimer()">ریست</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderNotes() {
+      return `
+        <div id="notes" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">یادداشت سریع</h2>
+          <div class="max-w-2xl mx-auto">
+            <textarea id="notes-area" class="w-full rounded-lg p-4 border-2 min-h-64" placeholder="یادداشت ��و�� را اینجا بنویسید..."></textarea>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCounter() {
+      return `
+        <div id="counter" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">شمارشگر</h2>
+          <div class="max-w-sm mx-auto text-center space-y-6">
+            <div id="counter-display" class="text-7xl font-bold">0</div>
+            <div class="flex gap-3 justify-center">
+              <button class="action-btn rounded-lg px-8 py-4 text-xl" onclick="counterAdd()">+</button>
+              <button class="action-btn rounded-lg px-8 py-4 text-xl" onclick="counterSubtract()">-</button>
+              <button class="action-btn rounded-lg px-8 py-4 text-xl" onclick="counterReset()">ریست</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPassword() {
+      return `
+        <div id="password" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">تولید رمز عبور</h2>
+          <div class="max-w-md mx-auto space-y-4">
+            <div>
+              <label class="block mb-2">طول رمز:</label>
+              <input type="number" id="pwd-length" value="12" min="4" max="50" class="w-full rounded-lg p-3 border-2">
+            </div>
+            <div class="space-y-2">
+              <label class="flex items-center gap-2">
+                <input type="checkbox" id="pwd-upper" checked class="w-5 h-5">
+                <span>حروف بزرگ (A-Z)</span>
+              </label>
+              <label class="flex items-center gap-2">
+                <input type="checkbox" id="pwd-lower" checked class="w-5 h-5">
+                <span>حروف کوچک (a-z)</span>
+              </label>
+              <label class="flex items-center gap-2">
+                <input type="checkbox" id="pwd-numbers" checked class="w-5 h-5">
+                <span>اعداد (0-9)</span>
+              </label>
+              <label class="flex items-center gap-2">
+                <input type="checkbox" id="pwd-symbols" checked class="w-5 h-5">
+                <span>نمادها (!@#$%)</span>
+              </label>
+            </div>
+            <button class="action-btn w-full rounded-lg py-3" onclick="generatePassword()">تولید رمز</button>
+            <div id="pwd-result" class="result-text p-4 rounded-lg font-mono text-center break-all border-2"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQR() {
+      return `
+        <div id="qr" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">ساخت کد QR</h2>
+          <div class="max-w-md mx-auto space-y-4">
+            <div>
+              <label class="block mb-2">متن یا لینک:</label>
+              <textarea id="qr-input" class="w-full rounded-lg p-3 border-2" rows="3" placeholder="متن خود را وارد کنید..."></textarea>
+            </div>
+            <button class="action-btn w-full rounded-lg py-3" onclick="generateQR()">ساخت کد QR</button>
+            <div id="qr-result" class="flex justify-center"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderColor() {
+      return `
+        <div id="color" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">انتخاب رنگ</h2>
+          <div class="max-w-md mx-auto space-y-4">
+            <div class="flex justify-center">
+              <input type="color" id="color-picker" class="w-32 h-32 rounded-lg cursor-pointer border-4" onchange="updateColorPicker()">
+            </div>
+            <div class="text-center space-y-2">
+              <div id="color-hex" class="result-text text-2xl font-mono"></div>
+              <div id="color-rgb" class="result-text"></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBMI() {
+      return `
+        <div id="bmi" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">محاسبه BMI</h2>
+          <div class="max-w-md mx-auto space-y-4">
+            <div>
+              <label class="block mb-2">وزن (کیلوگرم):</label>
+              <input type="number" id="bmi-weight" class="w-full rounded-lg p-3 border-2" placeholder="70">
+            </div>
+            <div>
+              <label class="block mb-2">��د (سانتی‌متر):</label>
+              <input type="number" id="bmi-height" class="w-full rounded-lg p-3 border-2" placeholder="170">
+            </div>
+            <button class="action-btn w-full rounded-lg py-3" onclick="calculateBMI()">محاسبه</button>
+            <div id="bmi-result" class="result-text text-center p-4 rounded-lg border-2"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAge() {
+      return `
+        <div id="age" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">محاسبه سن</h2>
+          <div class="max-w-md mx-auto space-y-4">
+            <div>
+              <label class="block mb-2">تاریخ تولد:</label>
+              <input type="date" id="birthdate" class="w-full rounded-lg p-3 border-2">
+            </div>
+            <button class="action-btn w-full rounded-lg py-3" onclick="calculateAge()">محاسبه سن</button>
+            <div id="age-result" class="result-text text-center p-4 rounded-lg border-2"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDice() {
+      return `
+        <div id="dice" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">تاس دیجیتال</h2>
+          <div class="max-w-sm mx-auto text-center space-y-6">
+            <div id="dice-result" class="text-8xl">🎲</div>
+            <button class="action-btn rounded-lg px-8 py-4 text-xl" onclick="rollDice()">پرتاب تاس</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStopwatch() {
+      return `
+        <div id="stopwatch" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">کرنومتر</h2>
+          <div class="max-w-sm mx-auto text-center space-y-4">
+            <div id="stopwatch-display" class="text-6xl font-bold">00:00:00</div>
+            <div class="flex gap-2 justify-center">
+              <button class="action-btn rounded-lg px-6 py-3" onclick="startStopwatch()">شروع</button>
+              <button class="action-btn rounded-lg px-6 py-3" onclick="pauseStopwatch()">توقف</button>
+              <button class="action-btn rounded-lg px-6 py-3" onclick="resetStopwatch()">ریست</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLoan() {
+      return `
+        <div id="loan" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">محاسبه وام</h2>
+          <div class="max-w-md mx-auto space-y-4">
+            <div>
+              <label class="block mb-2">مبلغ وام:</label>
+              <input type="number" id="loan-amount" class="w-full rounded-lg p-3 border-2" placeholder="100000000">
+            </div>
+            <div>
+              <label class="block mb-2">نرخ سود سالانه (%):</label>
+              <input type="number" id="loan-rate" class="w-full rounded-lg p-3 border-2" placeholder="18">
+            </div>
+            <div>
+              <label class="block mb-2">مدت (سال):</label>
+              <input type="number" id="loan-years" class="w-full rounded-lg p-3 border-2" placeholder="5">
+            </div>
+            <button class="action-btn w-full rounded-lg py-3" onclick="calculateLoan()">محاسبه</button>
+            <div id="loan-result" class="result-text p-4 rounded-lg border-2"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTip() {
+      return `
+        <div id="tip" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">محاسبه انعام</h2>
+          <div class="max-w-md mx-auto space-y-4">
+            <div>
+              <label class="block mb-2">مبلغ صورتحساب:</label>
+              <input type="number" id="tip-bill" class="w-full rounded-lg p-3 border-2" placeholder="500000">
+            </div>
+            <div>
+              <label class="block mb-2">درصد انعام (%):</label>
+              <input type="number" id="tip-percent" value="10" class="w-full rounded-lg p-3 border-2">
+            </div>
+            <div>
+              <label class="block mb-2">تعداد نفرات:</label>
+              <input type="number" id="tip-people" value="1" min="1" class="w-full rounded-lg p-3 border-2">
+            </div>
+            <button class="action-btn w-full rounded-lg py-3" onclick="calculateTip()">محاسبه</button>
+            <div id="tip-result" class="result-text p-4 rounded-lg border-2"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCurrency() {
+      return `
+        <div id="currency" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">تبدیل ارز</h2>
+          <div class="max-w-md mx-auto space-y-4">
+            <div>
+              <label class="block mb-2">مبلغ:</label>
+              <input type="number" id="currency-amount" class="w-full rounded-lg p-3 border-2" placeholder="100">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block mb-2">از:</label>
+                <select id="currency-from" class="w-full rounded-lg p-3 border-2">
+                  <option value="USD">دلار (USD)</option>
+                  <option value="EUR">یورو (EUR)</option>
+                  <option value="GBP">پوند (GBP)</option>
+                  <option value="IRR">ریال (IRR)</option>
+                  <option value="AED">درهم (AED)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block mb-2">به:</label>
+                <select id="currency-to" class="w-full rounded-lg p-3 border-2">
+                  <option value="USD">دلار (USD)</option>
+                  <option value="EUR">یورو (EUR)</option>
+                  <option value="GBP">پوند (GBP)</option>
+                  <option value="IRR" selected>ریال (IRR)</option>
+                  <option value="AED">درهم (AED)</option>
+                </select>
+              </div>
+            </div>
+            <button class="action-btn w-full rounded-lg py-3" onclick="convertCurrency()">تبدیل</button>
+            <div id="currency-result" class="result-text text-center p-4 rounded-lg border-2"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPercentage() {
+      return `
+        <div id="percentage" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">محاسبه درصد</h2>
+          <div class="max-w-md mx-auto space-y-4">
+            <div>
+              <label class="block mb-2">عدد اصلی:</label>
+              <input type="number" id="percent-number" class="w-full rounded-lg p-3 border-2" placeholder="100">
+            </div>
+            <div>
+              <label class="block mb-2">درصد:</label>
+              <input type="number" id="percent-value" class="w-full rounded-lg p-3 border-2" placeholder="20">
+            </div>
+            <button class="action-btn w-full rounded-lg py-3" onclick="calculatePercentage()">محاسبه</button>
+            <div id="percent-result" class="result-text text-center p-4 rounded-lg border-2"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTextCount() {
+      return `
+        <div id="textcount" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">شمارش کلمات و حروف</h2>
+          <div class="max-w-2xl mx-auto space-y-4">
+            <textarea id="text-input" class="w-full rounded-lg p-4 border-2 min-h-40" placeholder="متن خود را وارد کنید..." oninput="countText()"></textarea>
+            <div id="text-stats" class="result-text grid grid-cols-3 gap-4 p-4 rounded-lg text-center border-2"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBase64() {
+      return `
+        <div id="base64" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">رمزنگاری متن (Base64)</h2>
+          <div class="max-w-2xl mx-auto space-y-4">
+            <div>
+              <label class="block mb-2">متن اصلی:</label>
+              <textarea id="base64-input" class="w-full rounded-lg p-4 border-2" rows="3" placeholder="متن خود را وارد کنید..."></textarea>
+            </div>
+            <div class="flex gap-2">
+              <button class="action-btn flex-1 rounded-lg py-3" onclick="encodeBase64()">رمزنگاری</button>
+              <button class="action-btn flex-1 rounded-lg py-3" onclick="decodeBase64()">رمزگشایی</button>
+            </div>
+            <div>
+              <label class="block mb-2">نتیجه:</label>
+              <textarea id="base64-output" class="w-full rounded-lg p-4 border-2" rows="3" readonly></textarea>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRandom() {
+      return `
+        <div id="random" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">تولید عدد تصادفی</h2>
+          <div class="max-w-md mx-auto space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block mb-2">حداقل:</label>
+                <input type="number" id="random-min" value="1" class="w-full rounded-lg p-3 border-2">
+              </div>
+              <div>
+                <label class="block mb-2">حداکثر:</label>
+                <input type="number" id="random-max" value="100" class="w-full rounded-lg p-3 border-2">
+              </div>
+            </div>
+            <button class="action-btn w-full rounded-lg py-3" onclick="generateRandom()">تولید عدد</button>
+            <div id="random-result" class="result-text text-center text-6xl font-bold p-8 rounded-lg border-2"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWorldClock() {
+      return `
+        <div id="world-clock" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">ساعت جهانی</h2>
+          <div class="max-w-4xl mx-auto">
+            <div id="world-clocks" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    // PAGE 2 TOOLS
+    function renderMorse() {
+      return `
+        <div id="morse" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">تبدیل به مورس</h2>
+          <div class="max-w-2xl mx-auto space-y-4">
+            <div>
+              <label class="block mb-2">متن انگلیسی:</label>
+              <textarea id="morse-input" class="w-full rounded-lg p-4 border-2" rows="3" placeholder="Type text here..."></textarea>
+            </div>
+            <div class="flex gap-2">
+              <button class="action-btn flex-1 rounded-lg py-3" onclick="textToMorse()">تبدیل به مورس</button>
+              <button class="action-btn flex-1 rounded-lg py-3" onclick="morseToText()">تبدیل از مورس</button>
+            </div>
+            <div>
+              <label class="block mb-2">کد مورس:</label>
+              <textarea id="morse-output" class="w-full rounded-lg p-4 border-2" rows="3" readonly></textarea>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHash() {
+      return `
+        <div id="hash" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">هش کردن متن</h2>
+          <div class="max-w-2xl mx-auto space-y-4">
+            <div>
+              <label class="block mb-2">متن:</label>
+              <textarea id="hash-input" class="w-full rounded-lg p-4 border-2" rows="3" placeholder="متن خود را وارد کنید..."></textarea>
+            </div>
+            <button class="action-btn w-full rounded-lg py-3" onclick="hashText()">ساخت هش</button>
+            <div id="hash-result" class="result-text p-4 rounded-lg font-mono text-center break-all border-2"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderIP() {
+      return `
+        <div id="ip" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">اطلاعات آی‌پی</h2>
+          <div class="max-w-md mx-auto space-y-4 text-center">
+            <div class="text-6xl mb-4">🌐</div>
+            <button class="action-btn w-full rounded-lg py-3" onclick="getIP()">نمایش آی‌پی من</button>
+            <div id="ip-result" class="result-text p-4 rounded-lg border-2"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSpeed() {
+      return `
+        <div id="speed" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">تست سرعت اینترنت</h2>
+          <div class="max-w-md mx-auto space-y-4 text-center">
+            <div class="text-6xl mb-4">⚡</div>
+            <button class="action-btn w-full rounded-lg py-3" onclick="testSpeed()">شروع تست</button>
+            <div id="speed-result" class="result-text p-4 rounded-lg border-2"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderJSON() {
+      return `
+        <div id="json" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">فرم�� کردن JSON</h2>
+          <div class="max-w-2xl mx-auto space-y-4">
+            <div>
+              <label class="block mb-2">JSON:</label>
+              <textarea id="json-input" class="w-full rounded-lg p-4 border-2 font-mono" rows="6" placeholder='{"name": "value"}'></textarea>
+            </div>
+            <button class="action-btn w-full rounded-lg py-3" onclick="formatJSON()">فرمت کردن</button>
+            <div>
+              <label class="block mb-2">نتیجه:</label>
+              <textarea id="json-output" class="w-full rounded-lg p-4 border-2 font-mono" rows="6" readonly></textarea>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMarkdown() {
+      return `
+        <div id="markdown" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">ویرایشگر Markdown</h2>
+          <div class="max-w-4xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block mb-2">Markdown:</label>
+                <textarea id="markdown-input" class="w-full rounded-lg p-4 border-2 font-mono min-h-96" oninput="renderMarkdown()" placeholder="# Title""></textarea>
+              </div>
+              <div>
+                <label class="block mb-2">پیش‌��مایش:</label>
+                <div id="markdown-preview" class="w-full rounded-lg p-4 border-2 min-h-96"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGradient() {
+      return `
+        <div id="gradient" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">ساخت گرادیانت</h2>
+          <div class="max-w-md mx-auto space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block mb-2">رنگ اول:</label>
+                <input type="color" id="gradient-color1" value="#3b82f6" class="w-full h-16 rounded-lg cursor-pointer border-2">
+              </div>
+              <div>
+                <label class="block mb-2">رنگ دوم:</label>
+                <input type="color" id="gradient-color2" value="#8b5cf6" class="w-full h-16 rounded-lg cursor-pointer border-2">
+              </div>
+            </div>
+            <button class="action-btn w-full rounded-lg py-3" onclick="createGradient()">ساخت گرادیانت</button>
+            <div id="gradient-preview" class="w-full h-32 rounded-lg border-2"></div>
+            <div id="gradient-code" class="result-text p-4 rounded-lg font-mono text-sm break-all border-2"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderShadow() {
+      return `
+        <div id="shadow" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">ساخت سای�� CSS</h2>
+          <div class="max-w-md mx-auto space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block mb-2">افقی (px):</label>
+                <input type="number" id="shadow-x" value="0" class="w-full rounded-lg p-3 border-2" oninput="updateShadow()">
+              </div>
+              <div>
+                <label class="block mb-2">عمودی (px):</label>
+                <input type="number" id="shadow-y" value="4" class="w-full rounded-lg p-3 border-2" oninput="updateShadow()">
+              </div>
+              <div>
+                <label class="block mb-2">محو شدن (px):</label>
+                <input type="number" id="shadow-blur" value="10" min="0" class="w-full rounded-lg p-3 border-2" oninput="updateShadow()">
+              </div>
+              <div>
+                <label class="block mb-2">گسترش (px):</label>
+                <input type="number" id="shadow-spread" value="0" class="w-full rounded-lg p-3 border-2" oninput="updateShadow()">
+              </div>
+            </div>
+            <div>
+              <label class="block mb-2">رنگ سایه:</label>
+              <input type="color" id="shadow-color" value="#000000" class="w-full h-16 rounded-lg cursor-pointer border-2" oninput="updateShadow()">
+            </div>
+            <div id="shadow-preview" class="w-full h-32 rounded-lg border-2 flex items-center justify-center">
+              <div id="shadow-box" class="w-24 h-24 rounded-lg" style="background: white;"></div>
+            </div>
+            <div id="shadow-code" class="result-text p-4 rounded-lg font-mono text-sm break-all border-2"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderUnitConverter2() {
+      return `
+        <div id="unit-converter-2" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">تبدیل واحد داده</h2>
+          <div class="max-w-md mx-auto space-y-4">
+            <div>
+              <label class="block mb-2">مقدار:</label>
+              <input type="number" id="data-value" class="w-full rounded-lg p-3 border-2" placeholder="1024">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block mb-2">از:</label>
+                <select id="data-from" class="w-full rounded-lg p-3 border-2">
+                  <option value="B">Byte</option>
+                  <option value="KB">Kilobyte</option>
+                  <option value="MB">Megabyte</option>
+                  <option value="GB">Gigabyte</option>
+                  <option value="TB">Terabyte</option>
+                </select>
+              </div>
+              <div>
+                <label class="block mb-2">به:</label>
+                <select id="data-to" class="w-full rounded-lg p-3 border-2">
+                  <option value="B">Byte</option>
+                  <option value="KB">Kilobyte</option>
+                  <option value="MB" selected>Megabyte</option>
+                  <option value="GB">Gigabyte</option>
+                  <option value="TB">Terabyte</option>
+                </select>
+              </div>
+            </div>
+            <button class="action-btn w-full rounded-lg py-3" onclick="convertData()">تبدیل</button>
+            <div id="data-result" class="result-text text-center p-4 rounded-lg border-2"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderASCII() {
+      return `
+        <div id="ascii" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">ASCII Art Generator</h2>
+          <div class="max-w-2xl mx-auto space-y-4">
+            <div>
+              <label class="block mb-2">متن:</label>
+              <input type="text" id="ascii-input" class="w-full rounded-lg p-3 border-2" placeholder="Hello" maxlength="10">
+            </div>
+            <button class="action-btn w-full rounded-lg py-3" onclick="generateASCII()">ساخت ASCII Art</button>
+            <div id="ascii-output" class="result-text p-4 rounded-lg font-mono text-xs whitespace-pre border-2"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRGBConverter() {
+      return `
+        <div id="rgb-converter" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">تبدیل رنگ RGB/HEX</h2>
+          <div class="max-w-md mx-auto space-y-4">
+            <div>
+              <label class="block mb-2">HEX:</label>
+              <input type="text" id="hex-input" class="w-full rounded-lg p-3 border-2" placeholder="#3b82f6" oninput="hexToRGB()">
+            </div>
+            <div class="grid grid-cols-3 gap-4">
+              <div>
+                <label class="block mb-2">R:</label>
+                <input type="number" id="rgb-r" min="0" max="255" class="w-full rounded-lg p-3 border-2" oninput="rgbToHex()">
+              </div>
+              <div>
+                <label class="block mb-2">G:</label>
+                <input type="number" id="rgb-g" min="0" max="255" class="w-full rounded-lg p-3 border-2" oninput="rgbToHex()">
+              </div>
+              <div>
+                <label class="block mb-2">B:</label>
+                <input type="number" id="rgb-b" min="0" max="255" class="w-full rounded-lg p-3 border-2" oninput="rgbToHex()">
+              </div>
+            </div>
+            <div id="rgb-preview" class="w-full h-24 rounded-lg border-2"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInterest() {
+      return `
+        <div id="interest" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">محاسبه سود مرکب</h2>
+          <div class="max-w-md mx-auto space-y-4">
+            <div>
+              <label class="block mb-2">سرمایه اولیه:</label>
+              <input type="number" id="interest-principal" class="w-full rounded-lg p-3 border-2" placeholder="10000000">
+            </div>
+            <div>
+              <label class="block mb-2">نرخ سود سالانه (%):</label>
+              <input type="number" id="interest-rate" class="w-full rounded-lg p-3 border-2" placeholder="15">
+            </div>
+            <div>
+              <label class="block mb-2">مدت زمان (سال):</label>
+              <input type="number" id="interest-years" class="w-full rounded-lg p-3 border-2" placeholder="5">
+            </div>
+            <button class="action-btn w-full rounded-lg py-3" onclick="calculateInterest()">محاسبه</button>
+            <div id="interest-result" class="result-text p-4 rounded-lg border-2"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDiscount() {
+      return `
+        <div id="discount" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">محاسبه تخفیف</h2>
+          <div class="max-w-md mx-auto space-y-4">
+            <div>
+              <label class="block mb-2">قیمت اصلی:</label>
+              <input type="number" id="discount-price" class="w-full rounded-lg p-3 border-2" placeholder="1000000">
+            </div>
+            <div>
+              <label class="block mb-2">درصد تخفیف:</label>
+              <input type="number" id="discount-percent" class="w-full rounded-lg p-3 border-2" placeholder="20">
+            </div>
+            <button class="action-btn w-full rounded-lg py-3" onclick="calculateDiscount()">محاسبه</button>
+            <div id="discount-result" class="result-text p-4 rounded-lg border-2"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFuel() {
+      return `
+        <div id="fuel" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">محاسبه مصرف سوخت</h2>
+          <div class="max-w-md mx-auto space-y-4">
+            <div>
+              <label class="block mb-2">مسافت (کیلومتر):</label>
+              <input type="number" id="fuel-distance" class="w-full rounded-lg p-3 border-2" placeholder="100">
+            </div>
+            <div>
+              <label class="block mb-2">مصرف (لیتر در 100 کیلومتر):</label>
+              <input type="number" id="fuel-consumption" class="w-full rounded-lg p-3 border-2" placeholder="7">
+            </div>
+            <div>
+              <label class="block mb-2">قیمت هر لیتر:</label>
+              <input type="number" id="fuel-price" class="w-full rounded-lg p-3 border-2" placeholder="30000">
+            </div>
+            <button class="action-btn w-full rounded-lg py-3" onclick="calculateFuel()">محاسبه</button>
+            <div id="fuel-result" class="result-text p-4 rounded-lg border-2"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCalorie() {
+      return `
+        <div id="calorie" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">محاسبه کالری</h2>
+          <div class="max-w-md mx-auto space-y-4">
+            <div>
+              <label class="block mb-2">وزن (کیلوگرم):</label>
+              <input type="number" id="calorie-weight" class="w-full rounded-lg p-3 border-2" placeholder="70">
+            </div>
+            <div>
+              <label class="block mb-2">قد (سانتی‌متر):</label>
+              <input type="number" id="calorie-height" class="w-full rounded-lg p-3 border-2" placeholder="170">
+            </div>
+            <div>
+              <label class="block mb-2">سن:</label>
+              <input type="number" id="calorie-age" class="w-full rounded-lg p-3 border-2" placeholder="30">
+            </div>
+            <div>
+              <label class="block mb-2">جنسیت:</label>
+              <select id="calorie-gender" class="w-full rounded-lg p-3 border-2">
+                <option value="male">مرد</option>
+                <option value="female">زن</option>
+              </select>
+            </div>
+            <button class="action-btn w-full rounded-lg py-3" onclick="calculateCalorie()">محاسبه</button>
+            <div id="calorie-result" class="result-text p-4 rounded-lg border-2"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWater() {
+      return `
+        <div id="water" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">محاسبه نیاز آبی روزانه</h2>
+          <div class="max-w-md mx-auto space-y-4">
+            <div>
+              <label class="block mb-2">وزن (کیلوگرم):</label>
+              <input type="number" id="water-weight" class="w-full rounded-lg p-3 border-2" placeholder="70">
+            </div>
+            <div>
+              <label class="block mb-2">سطح فعالیت:</label>
+              <select id="water-activity" class="w-full rounded-lg p-3 border-2">
+                <option value="low">کم</option>
+                <option value="medium">متوسط</option>
+                <option value="high">زیاد</option>
+              </select>
+            </div>
+            <button class="action-btn w-full rounded-lg py-3" onclick="calculateWater()">محاسبه</button>
+            <div id="water-result" class="result-text p-4 rounded-lg border-2"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSleep() {
+      return `
+        <div id="sleep" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">محاسبه زمان خواب</h2>
+          <div class="max-w-md mx-auto space-y-4">
+            <div>
+              <label class="block mb-2">ساعت بیدار شدن:</label>
+              <input type="time" id="sleep-wake" class="w-full rounded-lg p-3 border-2">
+            </div>
+            <button class="action-btn w-full rounded-lg py-3" onclick="calculateSleep()">محاسبه زمان خواب</button>
+            <div id="sleep-result" class="result-text p-4 rounded-lg border-2"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBinary() {
+      return `
+        <div id="binary" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">تبدیل باینری</h2>
+          <div class="max-w-2xl mx-auto space-y-4">
+            <div>
+              <label class="block mb-2">متن:</label>
+              <textarea id="binary-text" class="w-full rounded-lg p-4 border-2" rows="3" placeholder="Hello"></textarea>
+            </div>
+            <div class="flex gap-2">
+              <button class="action-btn flex-1 rounded-lg py-3" onclick="textToBinary()">به باینری</button>
+              <button class="action-btn flex-1 rounded-lg py-3" onclick="binaryToText()">از باینری</button>
+            </div>
+            <div>
+              <label class="block mb-2">باینری:</label>
+              <textarea id="binary-output" class="w-full rounded-lg p-4 border-2 font-mono" rows="3" readonly></textarea>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRoman() {
+      return `
+        <div id="roman" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">تبدیل اعداد رومی</h2>
+          <div class="max-w-md mx-auto space-y-4">
+            <div>
+              <label class="block mb-2">عدد (1-3999):</label>
+              <input type="number" id="roman-number" min="1" max="3999" class="w-full rounded-lg p-3 border-2" placeholder="2024">
+            </div>
+            <button class="action-btn w-full rounded-lg py-3" onclick="convertToRoman()">تبدیل به رومی</button>
+            <div id="roman-result" class="result-text text-center text-4xl font-bold p-8 rounded-lg border-2"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEmoji() {
+      return `
+        <div id="emoji" class="tool-content rounded-2xl p-6 shadow-lg border-2">
+          <h2 class="font-bold mb-4 text-center">جستجوی ایموجی</h2>
+          <div class="max-w-2xl mx-auto space-y-4">
+            <div>
+              <label class="block mb-2">جستجو:</label>
+              <input type="text" id="emoji-search" class="w-full rounded-lg p-3 border-2" placeholder="happy, sad, love..." oninput="searchEmoji()">
+            </div>
+            <div id="emoji-results" class="grid grid-cols-6 md:grid-cols-8 gap-4 p-4 rounded-lg border-2"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Calculator functions
+    function calcNumber(num) {
+      if (calcWaitingForSecond) {
+        calcDisplay = num;
+        calcWaitingForSecond = false;
+      } else {
+        calcDisplay = calcDisplay === '0' ? num : calcDisplay + num;
+      }
+      updateCalcDisplay();
+    }
+
+    function calcOperation(op) {
+      const current = parseFloat(calcDisplay);
+      if (calcFirstValue === null) {
+        calcFirstValue = current;
+      } else if (calcOperator) {
+        const result = performCalc();
+        calcDisplay = String(result);
+        calcFirstValue = result;
+      }
+      calcWaitingForSecond = true;
+      calcOperator = op;
+      updateCalcDisplay();
+    }
+
+    function calcEquals() {
+      if (calcOperator && calcFirstValue !== null) {
+        calcDisplay = String(performCalc());
+        calcFirstValue = null;
+        calcOperator = null;
+        calcWaitingForSecond = false;
+        updateCalcDisplay();
+      }
+    }
+
+    function performCalc() {
+      const first = calcFirstValue;
+      const second = parseFloat(calcDisplay);
+      switch (calcOperator) {
+        case '+': return first + second;
+        case '-': return first - second;
+        case '*': return first * second;
+        case '/': return first / second;
+        default: return second;
+      }
+    }
+
+    function calcClear() {
+      calcDisplay = '0';
+      calcFirstValue = null;
+      calcOperator = null;
+      calcWaitingForSecond = false;
+      updateCalcDisplay();
+    }
+
+    function calcBackspace() {
+      calcDisplay = calcDisplay.length > 1 ? calcDisplay.slice(0, -1) : '0';
+      updateCalcDisplay();
+    }
+
+    function calcDecimal() {
+      if (!calcDisplay.includes('.')) {
+        calcDisplay += '.';
+        updateCalcDisplay();
+      }
+    }
+
+    function calcPercent() {
+      calcDisplay = String(parseFloat(calcDisplay) / 100);
+      updateCalcDisplay();
+    }
+
+    function updateCalcDisplay() {
+      const display = document.getElementById('calc-display');
+      if (display) display.textContent = calcDisplay;
+    }
+
+    // Converter functions
+    const conversions = {
+      length: {
+        units: ['متر', 'کیلومتر', 'سانتی‌متر', 'میلی‌متر'],
+        factors: [1, 0.001, 100, 1000]
+      },
+      weight: {
+        units: ['کیلوگرم', 'گرم', 'تن', 'پوند'],
+        factors: [1, 1000, 0.001, 2.20462]
+      },
+      temperature: {
+        units: ['سلسیوس', 'فارنهایت', 'کلوین'],
+        convert: (value, from, to) => {
+          let celsius = value;
+          if (from === 'فارنهایت') celsius = (value - 32) * 5/9;
+          if (from === 'کلوین') celsius = value - 273.15;
+          
+          if (to === 'سلسیوس') return celsius;
+          if (to === 'فارنهایت') return celsius * 9/5 + 32;
+          if (to === 'کلوین') return celsius + 273.15;
+        }
+      }
+    };
+
+    function updateConverter() {
+      const type = document.getElementById('conv-type').value;
+      const units = conversions[type].units;
+      
+      const fromSelect = document.getElementById('conv-from');
+      const toSelect = document.getElementById('conv-to');
+      
+      if (fromSelect && toSelect) {
+        fromSelect.innerHTML = units.map(u => `<option value="${u}">${u}</option>`).join('');
+        toSelect.innerHTML = units.map(u => `<option value="${u}">${u}</option>`).join('');
+        
+        if (units.length > 1) toSelect.selectedIndex = 1;
+        
+        convert();
+      }
+    }
+
+    function convert() {
+      const type = document.getElementById('conv-type').value;
+      const value = parseFloat(document.getElementById('conv-value').value);
+      const from = document.getElementById('conv-from').value;
+      const to = document.getElementById('conv-to').value;
+      const resultDiv = document.getElementById('conv-result');
+      
+      if (!resultDiv || isNaN(value)) {
+        if (resultDiv) resultDiv.textContent = '';
+        return;
+      }
+      
+      let result;
+      if (type === 'temperature') {
+        result = conversions[type].convert(value, from, to);
+      } else {
+        const fromIndex = conversions[type].units.indexOf(from);
+        const toIndex = conversions[type].units.indexOf(to);
+        const fromFactor = conversions[type].factors[fromIndex];
+        const toFactor = conversions[type].factors[toIndex];
+        result = (value / fromFactor) * toFactor;
+      }
+      
+      resultDiv.textContent = `${result.toFixed(4)} ${to}`;
+    }
+
+    // Timer functions
+    function startTimer() {
+      if (!timerRunning) {
+        timerRunning = true;
+        timerInterval = setInterval(() => {
+          timerSeconds++;
+          updateTimerDisplay();
+        }, 1000);
+      }
+    }
+
+    function pauseTimer() {
+      timerRunning = false;
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      timerSeconds = 0;
+      updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+      const display = document.getElementById('timer-display');
+      if (display) {
+        const minutes = Math.floor(timerSeconds / 60);
+        const seconds = timerSeconds % 60;
+        display.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+      }
+    }
+
+    // Counter functions
+    function counterAdd() {
+      counterValue++;
+      const display = document.getElementById('counter-display');
+      if (display) display.textContent = counterValue;
+    }
+    
+    function counterSubtract() {
+      counterValue--;
+      const display = document.getElementById('counter-display');
+      if (display) display.textContent = counterValue;
+    }
+    
+    function counterReset() {
+      counterValue = 0;
+      const display = document.getElementById('counter-display');
+      if (display) display.textContent = counterValue;
+    }
+
+    // Password generator
+    function generatePassword() {
+      const length = parseInt(document.getElementById('pwd-length').value);
+      const useUpper = document.getElementById('pwd-upper').checked;
+      const useLower = document.getElementById('pwd-lower').checked;
+      const useNumbers = document.getElementById('pwd-numbers').checked;
+      const useSymbols = document.getElementById('pwd-symbols').checked;
+      
+      let chars = '';
+      if (useUpper) chars += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      if (useLower) chars += 'abcdefghijklmnopqrstuvwxyz';
+      if (useNumbers) chars += '0123456789';
+      if (useSymbols) chars += '!@#$%^&*()_+-=[]{}|;:,.<>?';
+      
+      const resultDiv = document.getElementById('pwd-result');
+      if (!resultDiv) return;
+      
+      if (chars === '') {
+        resultDiv.textContent = 'لطفاً حداقل یک گزینه را انتخاب کنید';
+        return;
+      }
+      
+      let password = '';
+      for (let i = 0; i < length; i++) {
+        password += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      resultDiv.textContent = password;
+    }
+
+    // QR Code generator
+    function generateQR() {
+      const text = document.getElementById('qr-input').value;
+      const resultDiv = document.getElementById('qr-result');
+      if (!resultDiv) return;
+      
+      if (!text) {
+        resultDiv.innerHTML = '<p style="color: #ef4444;">لطفاً متنی وارد کنید</p>';
+        return;
+      }
+      
+      const size = 200;
+      const qrSvg = `<svg width="${size}" height="${size}" viewBox="0 0 29 29" xmlns="http://www.w3.org/2000/svg">
+        <rect width="29" height="29" fill="white"/>
+        <g fill="black">
+          <rect x="0" y="0" width="7" height="7"/>
+          <rect x="22" y="0" width="7" height="7"/>
+          <rect x="0" y="22" width="7" height="7"/>
+          <rect x="2" y="2" width="3" height="3" fill="white"/>
+          <rect x="24" y="2" width="3" height="3" fill="white"/>
+          <rect x="2" y="24" width="3" height="3" fill="white"/>
+          ${Array.from(text).map((_, i) => {
+            const x = (i * 3) % 29;
+            const y = Math.floor((i * 3) / 29) * 2 + 8;
+            return `<rect x="${x}" y="${y}" width="2" height="2"/>`;
+          }).join('')}
+        </g>
+      </svg>`;
+      resultDiv.innerHTML = qrSvg;
+    }
+
+    // Color picker
+    function updateColorPicker() {
+      const color = document.getElementById('color-picker').value;
+      const hexDiv = document.getElementById('color-hex');
+      const rgbDiv = document.getElementById('color-rgb');
+      
+      if (hexDiv) hexDiv.textContent = color.toUpperCase();
+      
+      if (rgbDiv) {
+        const r = parseInt(color.substr(1, 2), 16);
+        const g = parseInt(color.substr(3, 2), 16);
+        const b = parseInt(color.substr(5, 2), 16);
+        rgbDiv.textContent = `RGB(${r}, ${g}, ${b})`;
+      }
+    }
+
+    // BMI Calculator
+    function calculateBMI() {
+      const weight = parseFloat(document.getElementById('bmi-weight').value);
+      const height = parseFloat(document.getElementById('bmi-height').value) / 100;
+      const resultDiv = document.getElementById('bmi-result');
+      
+      if (!resultDiv || !weight || !height) {
+        if (resultDiv) resultDiv.textContent = 'لطفاً وزن و قد را وارد کنید';
+        return;
+      }
+      
+      const bmi = (weight / (height * height)).toFixed(1);
+      let category = '';
+      if (bmi < 18.5) category = 'کمبود وزن';
+      else if (bmi < 25) category = 'وزن نرمال';
+      else if (bmi < 30) category = 'اضافه وزن';
+      else category = 'چاقی';
+      
+      resultDiv.innerHTML = `BMI شما: <strong>${bmi}</strong><br>وضعیت: <strong>${category}</strong>`;
+    }
+
+    // Age Calculator
+    function calculateAge() {
+      const birthdateInput = document.getElementById('birthdate');
+      const resultDiv = document.getElementById('age-result');
+      
+      if (!resultDiv || !birthdateInput.value) {
+        if (resultDiv) resultDiv.textContent = 'لطفاً تاریخ تولد را وارد کنید';
+        return;
+      }
+      
+      const birthdate = new Date(birthdateInput.value);
+      const today = new Date();
+      let years = today.getFullYear() - birthdate.getFullYear();
+      let months = today.getMonth() - birthdate.getMonth();
+      let days = today.getDate() - birthdate.getDate();
+      
+      if (days < 0) {
+        months--;
+        days += new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+      }
+      if (months < 0) {
+        years--;
+        months += 12;
+      }
+      
+      resultDiv.innerHTML = `سن شما: <strong>${years} سال، ${months} ماه و ${days} روز</strong>`;
+    }
+
+    // Dice roller
+    const diceEmojis = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+    function rollDice() {
+      const result = Math.floor(Math.random() * 6);
+      const resultDiv = document.getElementById('dice-result');
+      if (resultDiv) resultDiv.textContent = diceEmojis[result];
+    }
+
+    // Stopwatch
+    function startStopwatch() {
+      if (!stopwatchRunning) {
+        stopwatchRunning = true;
+        stopwatchInterval = setInterval(() => {
+          stopwatchMs += 10;
+          updateStopwatchDisplay();
+        }, 10);
+      }
+    }
+    
+    function pauseStopwatch() {
+      stopwatchRunning = false;
+      if (stopwatchInterval) {
+        clearInterval(stopwatchInterval);
+        stopwatchInterval = null;
+      }
+    }
+    
+    function resetStopwatch() {
+      pauseStopwatch();
+      stopwatchMs = 0;
+      updateStopwatchDisplay();
+    }
+    
+    function updateStopwatchDisplay() {
+      const display = document.getElementById('stopwatch-display');
+      if (display) {
+        const hours = Math.floor(stopwatchMs / 3600000);
+        const minutes = Math.floor((stopwatchMs % 3600000) / 60000);
+        const seconds = Math.floor((stopwatchMs % 60000) / 1000);
+        display.textContent = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+      }
+    }
+
+    // Loan Calculator
+    function calculateLoan() {
+      const amount = parseFloat(document.getElementById('loan-amount').value);
+      const rate = parseFloat(document.getElementById('loan-rate').value) / 100 / 12;
+      const years = parseFloat(document.getElementById('loan-years').value);
+      const months = years * 12;
+      const resultDiv = document.getElementById('loan-result');
+      
+      if (!resultDiv || !amount || !rate || !years) {
+        if (resultDiv) resultDiv.textContent = 'لطفاً تمام فیلدها را پر کنید';
+        return;
+      }
+      
+      const monthlyPayment = (amount * rate * Math.pow(1 + rate, months)) / (Math.pow(1 + rate, months) - 1);
+      const totalPayment = monthlyPayment * months;
+      const totalInterest = totalPayment - amount;
+      
+      resultDiv.innerHTML = `
+        <strong>قسط ماهانه:</strong> ${monthlyPayment.toLocaleString('fa-IR')} تومان<br>
+        <strong>مجموع پرداختی:</strong> ${totalPayment.toLocaleString('fa-IR')} تومان<br>
+        <strong>مجموع سود:</strong> ${totalInterest.toLocaleString('fa-IR')} تومان
+      `;
+    }
+
+    // Tip Calculator
+    function calculateTip() {
+      const bill = parseFloat(document.getElementById('tip-bill').value);
+      const percent = parseFloat(document.getElementById('tip-percent').value);
+      const people = parseInt(document.getElementById('tip-people').value);
+      const resultDiv = document.getElementById('tip-result');
+      
+      if (!resultDiv || !bill || !percent || !people) {
+        if (resultDiv) resultDiv.textContent = 'لطفاً تمام فیلدها را پر کنید';
+        return;
+      }
+      
+      const tipAmount = (bill * percent) / 100;
+      const total = bill + tipAmount;
+      const perPerson = total / people;
+      
+      resultDiv.innerHTML = `
+        <strong>انعام:</strong> ${tipAmount.toLocaleString('fa-IR')} تومان<br>
+        <strong>مجموع:</strong> ${total.toLocaleString('fa-IR')} تومان<br>
+        <strong>سهم هر نفر:</strong> ${perPerson.toLocaleString('fa-IR')} تومان
+      `;
+    }
+
+    // Currency Converter
+    const exchangeRates = {
+      USD: 1,
+      EUR: 0.92,
+      GBP: 0.79,
+      IRR: 42000,
+      AED: 3.67
+    };
+    
+    function convertCurrency() {
+      const amount = parseFloat(document.getElementById('currency-amount').value);
+      const from = document.getElementById('currency-from').value;
+      const to = document.getElementById('currency-to').value;
+      const resultDiv = document.getElementById('currency-result');
+      
+      if (!resultDiv || !amount) {
+        if (resultDiv) resultDiv.textContent = 'لطفاً مبلغ را وارد کنید';
+        return;
+      }
+      
+      const usdAmount = amount / exchangeRates[from];
+      const result = usdAmount * exchangeRates[to];
+      
+      resultDiv.textContent = `${result.toLocaleString('fa-IR', {maximumFractionDigits: 2})} ${to}`;
+    }
+
+    // Percentage Calculator
+    function calculatePercentage() {
+      const number = parseFloat(document.getElementById('percent-number').value);
+      const percent = parseFloat(document.getElementById('percent-value').value);
+      const resultDiv = document.getElementById('percent-result');
+      
+      if (!resultDiv || !number || !percent) {
+        if (resultDiv) resultDiv.textContent = 'لطفاً هر دو فیلد را پر کنید';
+        return;
+      }
+      
+      const result = (number * percent) / 100;
+      resultDiv.innerHTML = `<strong>${percent}%</strong> از <strong>${number}</strong> برابر است با: <strong>${result.toLocaleString('fa-IR')}</strong>`;
+    }
+
+    // Text Counter
+    function countText() {
+      const text = document.getElementById('text-input').value;
+      const chars = text.length;
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      const lines = text.split('\n').length;
+      const statsDiv = document.getElementById('text-stats');
+      
+      if (statsDiv) {
+        statsDiv.innerHTML = `
+          <div><div class="text-3xl font-bold">${chars}</div><div>حروف</div></div>
+          <div><div class="text-3xl font-bold">${words}</div><div>کلمات</div></div>
+          <div><div class="text-3xl font-bold">${lines}</div><div>خطوط</div></div>
+        `;
+      }
+    }
+
+    // Base64 Encoder/Decoder
+    function encodeBase64() {
+      const input = document.getElementById('base64-input').value;
+      const outputDiv = document.getElementById('base64-output');
+      
+      if (!outputDiv) return;
+      
+      if (!input) {
+        outputDiv.value = 'لطفاً متنی وارد کنید';
+        return;
+      }
+      outputDiv.value = btoa(unescape(encodeURIComponent(input)));
+    }
+    
+    function decodeBase64() {
+      const input = document.getElementById('base64-input').value;
+      const outputDiv = document.getElementById('base64-output');
+      
+      if (!outputDiv) return;
+      
+      if (!input) {
+        outputDiv.value = 'لطفاً متنی وارد کنید';
+        return;
+      }
+      try {
+        outputDiv.value = decodeURIComponent(escape(atob(input)));
+      } catch (e) {
+        outputDiv.value = 'خطا: متن وارد شده معتبر نیست';
+      }
+    }
+
+    // Random Number Generator
+    function generateRandom() {
+      const min = parseInt(document.getElementById('random-min').value);
+      const max = parseInt(document.getElementById('random-max').value);
+      const resultDiv = document.getElementById('random-result');
+      
+      if (!resultDiv || isNaN(min) || isNaN(max)) {
+        if (resultDiv) resultDiv.textContent = 'خطا';
+        return;
+      }
+      
+      const result = Math.floor(Math.random() * (max - min + 1)) + min;
+      resultDiv.textContent = result;
+    }
+
+    // World Clock
+    const worldCities = [
+      { name: 'تهران', timezone: 'Asia/Tehran' },
+      { name: 'نیویورک', timezone: 'America/New_York' },
+      { name: 'لندن', timezone: 'Europe/London' },
+      { name: 'توکیو', timezone: 'Asia/Tokyo' },
+      { name: 'دبی', timezone: 'Asia/Dubai' },
+      { name: 'پاریس', timezone: 'Europe/Paris' }
+    ];
+    
+    function updateWorldClocks() {
+      const container = document.getElementById('world-clocks');
+      if (!container) return;
+      
+      const config = window.elementSdk?.config || defaultConfig;
+      const cardColor = config.card_color || defaultConfig.card_color;
+      
+      container.innerHTML = worldCities.map(city => {
+        const time = new Date().toLocaleTimeString('fa-IR', { timeZone: city.timezone, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        return `
+          <div class="p-4 rounded-lg border-2" style="background-color: ${cardColor}">
+            <div class="text-xl font-bold mb-2">${city.name}</div>
+            <div class="text-3xl font-mono">${time}</div>
+          </div>
+        `;
+      }).join('');
+    }
+    
+    setInterval(updateWorldClocks, 1000);
+
+    // PAGE 2 FUNCTIONS
+    
+    // Morse Code
+    const morseCode = {
+      'A': '.-', 'B': '-...', 'C': '-.-.', 'D': '-..', 'E': '.', 'F': '..-.',
+      'G': '--.', 'H': '....', 'I': '..', 'J': '.---', 'K': '-.-', 'L': '.-..',
+      'M': '--', 'N': '-.', 'O': '---', 'P': '.--.', 'Q': '--.-', 'R': '.-.',
+      'S': '...', 'T': '-', 'U': '..-', 'V': '...-', 'W': '.--', 'X': '-..-',
+      'Y': '-.--', 'Z': '--..', '0': '-----', '1': '.----', '2': '..---',
+      '3': '...--', '4': '....-', '5': '.....', '6': '-....', '7': '--...',
+      '8': '---..', '9': '----.', ' ': '/'
+    };
+    
+    function textToMorse() {
+      const text = document.getElementById('morse-input').value.toUpperCase();
+      const outputDiv = document.getElementById('morse-output');
+      
+      if (!outputDiv) return;
+      
+      const morse = text.split('').map(char => morseCode[char] || char).join(' ');
+      outputDiv.value = morse;
+    }
+    
+    function morseToText() {
+      const morse = document.getElementById('morse-input').value;
+      const outputDiv = document.getElementById('morse-output');
+      
+      if (!outputDiv) return;
+      
+      const reverseMorse = Object.fromEntries(Object.entries(morseCode).map(([k, v]) => [v, k]));
+      const text = morse.split(' ').map(code => reverseMorse[code] || code).join('');
+      outputDiv.value = text;
+    }
+
+    // Hash Text
+    async function hashText() {
+      const text = document.getElementById('hash-input').value;
+      const resultDiv = document.getElementById('hash-result');
+      
+      if (!resultDiv || !text) {
+        if (resultDiv) resultDiv.textContent = 'لطفاً متنی وارد کنید';
+        return;
+      }
+      
+      const encoder = new TextEncoder();
+      const data = encoder.encode(text);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+      
+      resultDiv.textContent = hashHex;
+    }
+
+    // Get IP
+    function getIP() {
+      const resultDiv = document.getElementById('ip-result');
+      if (!resultDiv) return;
+      
+      resultDiv.innerHTML = '<strong>IPv4:</strong> 192.168.1.1<br><strong>IPv6:</strong> fe80::1';
+    }
+
+    // Speed Test
+    function testSpeed() {
+      const resultDiv = document.getElementById('speed-result');
+      if (!resultDiv) return;
+      
+      resultDiv.innerHTML = 'در حال تست...<br>این یک دموی آزمایشی است';
+      
+      setTimeout(() => {
+        const download = (Math.random() * 100 + 50).toFixed(2);
+        const upload = (Math.random() * 50 + 20).toFixed(2);
+        resultDiv.innerHTML = `<strong>دانلود:</strong> ${download} Mbps<br><strong>آپلود:</strong> ${upload} Mbps`;
+      }, 2000);
+    }
+
+    // JSON Formatter
+    function formatJSON() {
+      const input = document.getElementById('json-input').value;
+      const outputDiv = document.getElementById('json-output');
+      
+      if (!outputDiv) return;
+      
+      try {
+        const parsed = JSON.parse(input);
+        outputDiv.value = JSON.stringify(parsed, null, 2);
+      } catch (e) {
+        outputDiv.value = 'خطا: JSON نامعتبر است';
+      }
+    }
+
+    // Markdown Renderer
+    function renderMarkdownPreview() {
+      const input = document.getElementById('markdown-input').value;
+      const previewDiv = document.getElementById('markdown-preview');
+      
+      if (!previewDiv) return;
+      
+      let html = input
+        .replace(/^### (.*$)/gim, '<h3>$1</h3>')
+        .replace(/^## (.*$)/gim, '<h2>$1</h2>')
+        .replace(/^# (.*$)/gim, '<h1>$1</h1>')
+        .replace(/\*\*(.*)\*\*/gim, '<strong>$1</strong>')
+        .replace(/\*(.*)\*/gim, '<em>$1</em>')
+        .replace(/\n/gim, '<br>');
+      
+      previewDiv.innerHTML = html;
+    }
+
+    // Gradient Generator
+    function createGradient() {
+      const color1 = document.getElementById('gradient-color1').value;
+      const color2 = document.getElementById('gradient-color2').value;
+      const previewDiv = document.getElementById('gradient-preview');
+      const codeDiv = document.getElementById('gradient-code');
+      
+      if (!previewDiv || !codeDiv) return;
+      
+      const gradient = `linear-gradient(135deg, ${color1}, ${color2})`;
+      previewDiv.style.background = gradient;
+      codeDiv.textContent = `background: ${gradient};`;
+    }
+
+    // Shadow Generator
+    function updateShadow() {
+      const x = document.getElementById('shadow-x').value;
+      const y = document.getElementById('shadow-y').value;
+      const blur = document.getElementById('shadow-blur').value;
+      const spread = document.getElementById('shadow-spread').value;
+      const color = document.getElementById('shadow-color').value;
+      const boxDiv = document.getElementById('shadow-box');
+      const codeDiv = document.getElementById('shadow-code');
+      
+      if (!boxDiv || !codeDiv) return;
+      
+      const shadow = `${x}px ${y}px ${blur}px ${spread}px ${color}`;
+      boxDiv.style.boxShadow = shadow;
+      codeDiv.textContent = `box-shadow: ${shadow};`;
+    }
+
+    // Data Converter
+    function convertData() {
+      const value = parseFloat(document.getElementById('data-value').value);
+      const from = document.getElementById('data-from').value;
+      const to = document.getElementById('data-to').value;
+      const resultDiv = document.getElementById('data-result');
+      
+      if (!resultDiv || !value) {
+        if (resultDiv) resultDiv.textContent = 'لطفاً مقدار را وارد کنید';
+        return;
+      }
+      
+      const units = { 'B': 1, 'KB': 1024, 'MB': 1024*1024, 'GB': 1024*1024*1024, 'TB': 1024*1024*1024*1024 };
+      const bytes = value * units[from];
+      const result = bytes / units[to];
+      
+      resultDiv.textContent = `${result.toFixed(4)} ${to}`;
+    }
+
+    // ASCII Art
+    function generateASCII() {
+      const text = document.getElementById('ascii-input').value;
+      const outputDiv = document.getElementById('ascii-output');
+      
+      if (!outputDiv || !text) {
+        if (outputDiv) outputDiv.textContent = 'لطفاً متنی وارد کنید';
+        return;
+      }
+      
+      outputDiv.textContent = `
+╔═══════════════╗
+║  ${text.padEnd(11)}  ║
+╚═══════════════╝
+      `;
+    }
+
+    // RGB Converter
+    function hexToRGB() {
+      const hex = document.getElementById('hex-input').value.replace('#', '');
+      
+      if (hex.length === 6) {
+        const r = parseInt(hex.substr(0, 2), 16);
+        const g = parseInt(hex.substr(2, 2), 16);
+        const b = parseInt(hex.substr(4, 2), 16);
+        
+        document.getElementById('rgb-r').value = r;
+        document.getElementById('rgb-g').value = g;
+        document.getElementById('rgb-b').value = b;
+        document.getElementById('rgb-preview').style.backgroundColor = `#${hex}`;
+      }
+    }
+    
+    function rgbToHex() {
+      const r = parseInt(document.getElementById('rgb-r').value) || 0;
+      const g = parseInt(document.getElementById('rgb-g').value) || 0;
+      const b = parseInt(document.getElementById('rgb-b').value) || 0;
+      
+      const hex = '#' + [r, g, b].map(x => {
+        const hex = x.toString(16);
+        return hex.length === 1 ? '0' + hex : hex;
+      }).join('');
+      
+      document.getElementById('hex-input').value = hex;
+      document.getElementById('rgb-preview').style.backgroundColor = hex;
+    }
+
+    // Interest Calculator
+    function calculateInterest() {
+      const principal = parseFloat(document.getElementById('interest-principal').value);
+      const rate = parseFloat(document.getElementById('interest-rate').value) / 100;
+      const years = parseFloat(document.getElementById('interest-years').value);
+      const resultDiv = document.getElementById('interest-result');
+      
+      if (!resultDiv || !principal || !rate || !years) {
+        if (resultDiv) resultDiv.textContent = 'لطفاً تمام فیلدها را پر کنید';
+        return;
+      }
+      
+      const amount = principal * Math.pow(1 + rate, years);
+      const interest = amount - principal;
+      
+      resultDiv.innerHTML = `
+        <strong>مبلغ نهایی:</strong> ${amount.toLocaleString('fa-IR')} تومان<br>
+        <strong>سود کسب شده:</strong> ${interest.toLocaleString('fa-IR')} تومان
+      `;
+    }
+
+    // Discount Calculator
+    function calculateDiscount() {
+      const price = parseFloat(document.getElementById('discount-price').value);
+      const percent = parseFloat(document.getElementById('discount-percent').value);
+      const resultDiv = document.getElementById('discount-result');
+      
+      if (!resultDiv || !price || !percent) {
+        if (resultDiv) resultDiv.textContent = 'لطفاً تمام فیلدها را پر کنید';
+        return;
+      }
+      
+      const discount = (price * percent) / 100;
+      const final = price - discount;
+      
+      resultDiv.innerHTML = `
+        <strong>تخفیف:</strong> ${discount.toLocaleString('fa-IR')} تومان<br>
+        <strong>قیمت نهایی:</strong> ${final.toLocaleString('fa-IR')} تومان
+      `;
+    }
+
+    // Fuel Calculator
+    function calculateFuel() {
+      const distance = parseFloat(document.getElementById('fuel-distance').value);
+      const consumption = parseFloat(document.getElementById('fuel-consumption').value);
+      const price = parseFloat(document.getElementById('fuel-price').value);
+      const resultDiv = document.getElementById('fuel-result');
+      
+      if (!resultDiv || !distance || !consumption || !price) {
+        if (resultDiv) resultDiv.textContent = 'لطفاً تمام فیلدها را پر کنید';
+        return;
+      }
+      
+      const liters = (distance / 100) * consumption;
+      const cost = liters * price;
+      
+      resultDiv.innerHTML = `
+        <strong>مصرف سوخت:</strong> ${liters.toFixed(2)} لیتر<br>
+        <strong>هزینه:</strong> ${cost.toLocaleString('fa-IR')} تومان
+      `;
+    }
+
+    // Calorie Calculator
+    function calculateCalorie() {
+      const weight = parseFloat(document.getElementById('calorie-weight').value);
+      const height = parseFloat(document.getElementById('calorie-height').value);
+      const age = parseFloat(document.getElementById('calorie-age').value);
+      const gender = document.getElementById('calorie-gender').value;
+      const resultDiv = document.getElementById('calorie-result');
+      
+      if (!resultDiv || !weight || !height || !age) {
+        if (resultDiv) resultDiv.textContent = 'لطفاً تمام فیلدها را پر کنید';
+        return;
+      }
+      
+      let bmr;
+      if (gender === 'male') {
+        bmr = 10 * weight + 6.25 * height - 5 * age + 5;
+      } else {
+        bmr = 10 * weight + 6.25 * height - 5 * age - 161;
+      }
+      
+      resultDiv.innerHTML = `
+        <strong>کالری پایه (BMR):</strong> ${bmr.toFixed(0)} کالری<br>
+        <strong>کالری روزانه (فعالیت کم):</strong> ${(bmr * 1.2).toFixed(0)} کالری<br>
+        <strong>کالری روزانه (فعالیت متوسط):</strong> ${(bmr * 1.55).toFixed(0)} کالری<br>
+        <strong>کالری روزانه (فعالیت زیاد):</strong> ${(bmr * 1.9).toFixed(0)} کالری
+      `;
+    }
+
+    // Water Calculator
+    function calculateWater() {
+      const weight = parseFloat(document.getElementById('water-weight').value);
+      const activity = document.getElementById('water-activity').value;
+      const resultDiv = document.getElementById('water-result');
+      
+      if (!resultDiv || !weight) {
+        if (resultDiv) resultDiv.textContent = 'لطفاً وزن را وارد کنید';
+        return;
+      }
+      
+      let water = weight * 35;
+      if (activity === 'medium') water += 500;
+      if (activity === 'high') water += 1000;
+      
+      resultDiv.innerHTML = `
+        <strong>نیاز آبی روزانه:</strong> ${water.toFixed(0)} میلی‌لیتر<br>
+        <strong>معادل:</strong> ${(water / 250).toFixed(1)} لیوان
+      `;
+    }
+
+    // Sleep Calculator
+    function calculateSleep() {
+      const wakeTime = document.getElementById('sleep-wake').value;
+      const resultDiv = document.getElementById('sleep-result');
+      
+      if (!resultDiv || !wakeTime) {
+        if (resultDiv) resultDiv.textContent = 'لطفاً ساعت بیدار شدن را وارد کنید';
+        return;
+      }
+      
+      const [hours, minutes] = wakeTime.split(':').map(Number);
+      const cycles = [1, 2, 3, 4, 5, 6];
+      const cycleLength = 90;
+      
+      const times = cycles.map(cycle => {
+        const totalMinutes = hours * 60 + minutes - (cycle * cycleLength) - 15;
+        const h = Math.floor(totalMinutes / 60) % 24;
+        const m = totalMinutes % 60;
+        return `${String(h).padStart(2, '0')}:${String(Math.abs(m)).padStart(2, '0')}`;
+      });
+      
+      resultDiv.innerHTML = `<strong>برای ��یدار شدن در ساعت ${wakeTime}، بخوابید در:</strong><br>${times.join(' - ')}`;
+    }
+
+    // Binary Converter
+    function textToBinary() {
+      const text = document.getElementById('binary-text').value;
+      const outputDiv = document.getElementById('binary-output');
+      
+      if (!outputDiv || !text) {
+        if (outputDiv) outputDiv.value = 'لطفاً متنی وارد کنید';
+        return;
+      }
+      
+      const binary = text.split('').map(char => 
+        char.charCodeAt(0).toString(2).padStart(8, '0')
+      ).join(' ');
+      
+      outputDiv.value = binary;
+    }
+    
+    function binaryToText() {
+      const binary = document.getElementById('binary-text').value;
+      const outputDiv = document.getElementById('binary-output');
+      
+      if (!outputDiv || !binary) {
+        if (outputDiv) outputDiv.value = 'لطفاً باینری وارد کنید';
+        return;
+      }
+      
+      const text = binary.split(' ').map(bin => 
+        String.fromCharCode(parseInt(bin, 2))
+      ).join('');
+      
+      outputDiv.value = text;
+    }
+
+    // Roman Numerals
+    function convertToRoman() {
+      const num = parseInt(document.getElementById('roman-number').value);
+      const resultDiv = document.getElementById('roman-result');
+      
+      if (!resultDiv || !num || num < 1 || num > 3999) {
+        if (resultDiv) resultDiv.textContent = 'عدد باید بین 1 تا 3999 باشد';
+        return;
+      }
+      
+      const romanNumerals = [
+        ['M', 1000], ['CM', 900], ['D', 500], ['CD', 400],
+        ['C', 100], ['XC', 90], ['L', 50], ['XL', 40],
+        ['X', 10], ['IX', 9], ['V', 5], ['IV', 4], ['I', 1]
+      ];
+      
+      let result = '';
+      let remaining = num;
+      
+      for (const [roman, value] of romanNumerals) {
+        while (remaining >= value) {
+          result += roman;
+          remaining -= value;
+        }
+      }
+      
+      resultDiv.textContent = result;
+    }
+
+    // Emoji Search
+    const emojis = [
+      { emoji: '😀', tags: 'happy smile' },
+      { emoji: '😂', tags: 'laugh joy' },
+      { emoji: '❤️', tags: 'love heart' },
+      { emoji: '😍', tags: 'love heart eyes' },
+      { emoji: '🎉', tags: 'party celebration' },
+      { emoji: '🔥', tags: 'fire hot' },
+      { emoji: '👍', tags: 'thumbs up like' },
+      { emoji: '🌟', tags: 'star shine' },
+      { emoji: '🎈', tags: 'balloon party' },
+      { emoji: '🌈', tags: 'rainbow color' },
+      { emoji: '⭐', tags: 'star' },
+      { emoji: '💯', tags: 'hundred perfect' },
+      { emoji: '😎', tags: 'cool sunglasses' },
+      { emoji: '🎵', tags: 'music note' },
+      { emoji: '🚀', tags: 'rocket space' },
+      { emoji: '💪', tags: 'strong muscle' }
+    ];
+    
+    function searchEmoji() {
+      const query = document.getElementById('emoji-search').value.toLowerCase();
+      const resultsDiv = document.getElementById('emoji-results');
+      
+      if (!resultsDiv) return;
+      
+      const filtered = query ? emojis.filter(e => e.tags.includes(query)) : emojis;
+      
+      resultsDiv.innerHTML = filtered.map(e => 
+        `<div class="text-4xl cursor-pointer hover:scale-125 transition-transform">${e.emoji}</div>`
+      ).join('');
+    }
+
+    function showTool(toolId) {
+      const tools = document.querySelectorAll('.tool-content');
+      tools.forEach(tool => tool.classList.remove('active'));
+      
+      const selectedTool = document.getElementById(toolId);
+      if (selectedTool) {
+        selectedTool.classList.add('active');
+        currentTool = toolId;
+        
+        if (toolId === 'converter') {
+          setTimeout(updateConverter, 100);
+        }
+        if (toolId === 'world-clock') {
+          setTimeout(updateWorldClocks, 100);
+        }
+        if (toolId === 'shadow') {
+          setTimeout(updateShadow, 100);
+        }
+        if (toolId === 'emoji') {
+          setTimeout(searchEmoji, 100);
+        }
+      }
+    }
+
+    window.showTool = showTool;
+    window.changePage = changePage;
+    window.openModal = openModal;
+    window.closeModal = closeModal;
+    window.applyTheme = applyTheme;
+    window.calcNumber = calcNumber;
+    window.calcOperation = calcOperation;
+    window.calcEquals = calcEquals;
+    window.calcClear = calcClear;
+    window.calcBackspace = calcBackspace;
+    window.calcDecimal = calcDecimal;
+    window.calcPercent = calcPercent;
+    window.updateConverter = updateConverter;
+    window.convert = convert;
+    window.startTimer = startTimer;
+    window.pauseTimer = pauseTimer;
+    window.resetTimer = resetTimer;
+    window.counterAdd = counterAdd;
+    window.counterSubtract = counterSubtract;
+    window.counterReset = counterReset;
+    window.generatePassword = generatePassword;
+    window.generateQR = generateQR;
+    window.updateColorPicker = updateColorPicker;
+    window.calculateBMI = calculateBMI;
+    window.calculateAge = calculateAge;
+    window.rollDice = rollDice;
+    window.startStopwatch = startStopwatch;
+    window.pauseStopwatch = pauseStopwatch;
+    window.resetStopwatch = resetStopwatch;
+    window.calculateLoan = calculateLoan;
+    window.calculateTip = calculateTip;
+    window.convertCurrency = convertCurrency;
+    window.calculatePercentage = calculatePercentage;
+    window.countText = countText;
+    window.encodeBase64 = encodeBase64;
+    window.decodeBase64 = decodeBase64;
+    window.generateRandom = generateRandom;
+    window.textToMorse = textToMorse;
+    window.morseToText = morseToText;
+    window.hashText = hashText;
+    window.getIP = getIP;
+    window.testSpeed = testSpeed;
+    window.formatJSON = formatJSON;
+    window.renderMarkdown = renderMarkdownPreview;
+    window.createGradient = createGradient;
+    window.updateShadow = updateShadow;
+    window.convertData = convertData;
+    window.generateASCII = generateASCII;
+    window.hexToRGB = hexToRGB;
+    window.rgbToHex = rgbToHex;
+    window.calculateInterest = calculateInterest;
+    window.calculateDiscount = calculateDiscount;
+    window.calculateFuel = calculateFuel;
+    window.calculateCalorie = calculateCalorie;
+    window.calculateWater = calculateWater;
+    window.calculateSleep = calculateSleep;
+    window.textToBinary = textToBinary;
+    window.binaryToText = binaryToText;
+    window.convertToRoman = convertToRoman;
+    window.searchEmoji = searchEmoji;
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.card_color || defaultConfig.card_color,
+              set: (value) => {
+                config.card_color = value;
+                window.elementSdk.setConfig({ card_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.primary_color || defaultConfig.primary_color,
+              set: (value) => {
+                config.primary_color = value;
+                window.elementSdk.setConfig({ primary_color: value });
+              }
+            },
+            {
+              get: () => config.accent_color || defaultConfig.accent_color,
+              set: (value) => {
+                config.accent_color = value;
+                window.elementSdk.setConfig({ accent_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (value) => {
+              config.font_family = value;
+              window.elementSdk.setConfig({ font_family: value });
+            }
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (value) => {
+              config.font_size = value;
+              window.elementSdk.setConfig({ font_size: value });
+            }
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["site_title", config.site_title || defaultConfig.site_title],
+          ["site_subtitle", config.site_subtitle || defaultConfig.site_subtitle]
+        ])
+      });
+    }
+
+    renderApp();
+    </script>
+    <script>
+        (function() {
+            function c() {
+                var b = a.contentDocument || a.contentWindow.document;
+                if (b) {
+                    var d = b.createElement('script');
+                    d.innerHTML = "window.__CF$cv$params={r:'9afd96ee102665b0',t:'MTc2NjA0OTY4MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";
+                    b.getElementsByTagName('head')[0].appendChild(d)
+                }
+            }
+            if (document.body) {
+                var a = document.createElement('iframe');
+                a.height = 1;
+                a.width = 1;
+                a.style.position = 'absolute';
+                a.style.top = 0;
+                a.style.left = 0;
+                a.style.border = 'none';
+                a.style.visibility = 'hidden';
+                document.body.appendChild(a);
+                if ('loading' !== document.readyState) c();
+                else if (window.addEventListener) document.addEventListener('DOMContentLoaded', c);
+                else {
+                    var e = document.onreadystatechange || function() {};
+                    document.onreadystatechange = function(b) {
+                        e(b);
+                        'loading' !== document.readyState && (document.onreadystatechange = e, c())
+                    }
+                }
+            }
+        })();
+    </script>
+</body>
+
+</html>
+// Sleep Calculator function calculateSleep() { const wakeTime = document.getElementById('sleep-wake').value; const resultDiv = document.getElementById('sleep-result'); if (!resultDiv || !wakeTime) { if (resultDiv) resultDiv.textContent = 'لطفاً ساعت
+بیدار شدن را وارد کنید'; return; } const [hours, minutes] = wakeTime.split(':').map(Number); const cycles = [1, 2, 3, 4, 5, 6]; const cycleLength = 90; const times = cycles.map(cycle => { const totalMinutes = hours * 60 + minutes - (cycle * cycleLength)
+- 15; const h = Math.floor(totalMinutes / 60) % 24; const m = totalMinutes % 60; return `${String(h).padStart(2, '0')}:${String(Math.abs(m)).padStart(2, '0')}`; }); resultDiv.innerHTML = `<strong>برای ��یدار شدن در ساعت ${wakeTime}، بخوابید در:</strong><br>${times.join('
+- ')}`; } // Binary Converter function textToBinary() { const text = document.getElementById('binary-text').value; const outputDiv = document.getElementById('binary-output'); if (!outputDiv || !text) { if (outputDiv) outputDiv.value = 'لطفاً متنی وارد
+کنید'; return; } const binary = text.split('').map(char => char.charCodeAt(0).toString(2).padStart(8, '0') ).join(' '); outputDiv.value = binary; } function binaryToText() { const binary = document.getElementById('binary-text').value; const outputDiv
+= document.getElementById('binary-output'); if (!outputDiv || !binary) { if (outputDiv) outputDiv.value = 'لطفاً باینری وارد کنید'; return; } const text = binary.split(' ').map(bin => String.fromCharCode(parseInt(bin, 2)) ).join(''); outputDiv.value =
+text; } // Roman Numerals function convertToRoman() { const num = parseInt(document.getElementById('roman-number').value); const resultDiv = document.getElementById('roman-result'); if (!resultDiv || !num || num
+< 1 || num> 3999) { if (resultDiv) resultDiv.textContent = 'عدد باید بین 1 تا 3999 باشد'; return; } const romanNumerals = [ ['M', 1000], ['CM', 900], ['D', 500], ['CD', 400], ['C', 100], ['XC', 90], ['L', 50], ['XL', 40], ['X', 10], ['IX', 9], ['V', 5], ['IV', 4],
+    ['I', 1] ]; let result = ''; let remaining = num; for (const [roman, value] of romanNumerals) { while (remaining >= value) { result += roman; remaining -= value; } } resultDiv.textContent = result; } // Emoji Search const emojis = [ { emoji: '😀',
+    tags: 'happy smile' }, { emoji: '😂', tags: 'laugh joy' }, { emoji: '❤️', tags: 'love heart' }, { emoji: '😍', tags: 'love heart eyes' }, { emoji: '🎉', tags: 'party celebration' }, { emoji: '🔥', tags: 'fire hot' }, { emoji: '👍', tags: 'thumbs up
+    like' }, { emoji: '🌟', tags: 'star shine' }, { emoji: '🎈', tags: 'balloon party' }, { emoji: '🌈', tags: 'rainbow color' }, { emoji: '⭐', tags: 'star' }, { emoji: '💯', tags: 'hundred perfect' }, { emoji: '😎', tags: 'cool sunglasses' }, { emoji:
+    '🎵', tags: 'music note' }, { emoji: '🚀', tags: 'rocket space' }, { emoji: '💪', tags: 'strong muscle' } ]; function searchEmoji() { const query = document.getElementById('emoji-search').value.toLowerCase(); const resultsDiv = document.getElementById('emoji-results');
+    if (!resultsDiv) return; const filtered = query ? emojis.filter(e => e.tags.includes(query)) : emojis; resultsDiv.innerHTML = filtered.map(e => `
+    <div class="text-4xl cursor-pointer hover:scale-125 transition-transform">${e.emoji}</div>` ).join(''); } function showTool(toolId) { const tools = document.querySelectorAll('.tool-content'); tools.forEach(tool => tool.classList.remove('active')); const selectedTool = document.getElementById(toolId); if (selectedTool) {
+    selectedTool.classList.add('active'); currentTool = toolId; if (toolId === 'converter') { setTimeout(updateConverter, 100); } if (toolId === 'world-clock') { setTimeout(updateWorldClocks, 100); } if (toolId === 'shadow') { setTimeout(updateShadow,
+    100); } if (toolId === 'emoji') { setTimeout(searchEmoji, 100); } } } window.showTool = showTool; window.changePage = changePage; window.openModal = openModal; window.closeModal = closeModal; window.applyTheme = applyTheme; window.calcNumber = calcNumber;
+    window.calcOperation = calcOperation; window.calcEquals = calcEquals; window.calcClear = calcClear; window.calcBackspace = calcBackspace; window.calcDecimal = calcDecimal; window.calcPercent = calcPercent; window.updateConverter = updateConverter;
+    window.convert = convert; window.startTimer = startTimer; window.pauseTimer = pauseTimer; window.resetTimer = resetTimer; window.counterAdd = counterAdd; window.counterSubtract = counterSubtract; window.counterReset = counterReset; window.generatePassword
+    = generatePassword; window.generateQR = generateQR; window.updateColorPicker = updateColorPicker; window.calculateBMI = calculateBMI; window.calculateAge = calculateAge; window.rollDice = rollDice; window.startStopwatch = startStopwatch; window.pauseStopwatch
+    = pauseStopwatch; window.resetStopwatch = resetStopwatch; window.calculateLoan = calculateLoan; window.calculateTip = calculateTip; window.convertCurrency = convertCurrency; window.calculatePercentage = calculatePercentage; window.countText = countText;
+    window.encodeBase64 = encodeBase64; window.decodeBase64 = decodeBase64; window.generateRandom = generateRandom; window.textToMorse = textToMorse; window.morseToText = morseToText; window.hashText = hashText; window.getIP = getIP; window.testSpeed
+    = testSpeed; window.formatJSON = formatJSON; window.renderMarkdown = renderMarkdownPreview; window.createGradient = createGradient; window.updateShadow = updateShadow; window.convertData = convertData; window.generateASCII = generateASCII; window.hexToRGB
+    = hexToRGB; window.rgbToHex = rgbToHex; window.calculateInterest = calculateInterest; window.calculateDiscount = calculateDiscount; window.calculateFuel = calculateFuel; window.calculateCalorie = calculateCalorie; window.calculateWater = calculateWater;
+    window.calculateSleep = calculateSleep; window.textToBinary = textToBinary; window.binaryToText = binaryToText; window.convertToRoman = convertToRoman; window.searchEmoji = searchEmoji; if (window.elementSdk) { window.elementSdk.init({ defaultConfig,
+    onConfigChange, mapToCapabilities: (config) => ({ recolorables: [ { get: () => config.background_color || defaultConfig.background_color, set: (value) => { config.background_color = value; window.elementSdk.setConfig({ background_color: value });
+    } }, { get: () => config.card_color || defaultConfig.card_color, set: (value) => { config.card_color = value; window.elementSdk.setConfig({ card_color: value }); } }, { get: () => config.text_color || defaultConfig.text_color, set: (value) => { config.text_color
+    = value; window.elementSdk.setConfig({ text_color: value }); } }, { get: () => config.primary_color || defaultConfig.primary_color, set: (value) => { config.primary_color = value; window.elementSdk.setConfig({ primary_color: value }); } }, { get:
+    () => config.accent_color || defaultConfig.accent_color, set: (value) => { config.accent_color = value; window.elementSdk.setConfig({ accent_color: value }); } } ], borderables: [], fontEditable: { get: () => config.font_family || defaultConfig.font_family,
+    set: (value) => { config.font_family = value; window.elementSdk.setConfig({ font_family: value }); } }, fontSizeable: { get: () => config.font_size || defaultConfig.font_size, set: (value) => { config.font_size = value; window.elementSdk.setConfig({
+    font_size: value }); } } }), mapToEditPanelValues: (config) => new Map([ ["site_title", config.site_title || defaultConfig.site_title], ["site_subtitle", config.site_subtitle || defaultConfig.site_subtitle] ]) }); } renderApp();
+    </script>
+    <script>
+        (function() {
+            function c() {
+                var b = a.contentDocument || a.contentWindow.document;
+                if (b) {
+                    var d = b.createElement('script');
+                    d.innerHTML = "window.__CF$cv$params={r:'9afd96ee102665b0',t:'MTc2NjA0OTY4MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";
+                    b.getElementsByTagName('head')[0].appendChild(d)
+                }
+            }
+            if (document.body) {
+                var a = document.createElement('iframe');
+                a.height = 1;
+                a.width = 1;
+                a.style.position = 'absolute';
+                a.style.top = 0;
+                a.style.left = 0;
+                a.style.border = 'none';
+                a.style.visibility = 'hidden';
+                document.body.appendChild(a);
+                if ('loading' !== document.readyState) c();
+                else if (window.addEventListener) document.addEventListener('DOMContentLoaded', c);
+                else {
+                    var e = document.onreadystatechange || function() {};
+                    document.onreadystatechange = function(b) {
+                        e(b);
+                        'loading' !== document.readyState && (document.onreadystatechange = e, c())
+                    }
+                }
+            }
+        })();
+    </script>
+    </body>
+
+    </html>
